@@ -1,4 +1,9 @@
+// export const environment = {
+//   production: false,
+//   apiUrl: 'https://localhost:7099/api'
+// };
+
 export const environment = {
-  production: false,
-  apiUrl: 'https://localhost:7099/api'
+  production: true,
+  apiUrl: 'http://turistapi.somee.com/api'
 };
