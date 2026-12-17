@@ -1,0 +1,390 @@
+<div class="admin-publicity-container p-4">
+
+  <!-- Alertas de retroalimentación -->
+  <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm mb-3"
+    role="alert">
+    <i class="bi bi-check-circle-fill me-2"></i>{{ successMessage }}
+    <button type="button" class="btn-close" (click)="successMessage = ''" aria-label="Cerrar"></button>
+  </div>
+
+  <div *ngIf="errorMessage && !isCategoryModalOpen"
+    class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm mb-3" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+    <button type="button" class="btn-close" (click)="errorMessage = ''" aria-label="Cerrar"></button>
+  </div>
+
+  <!-- Encabezado -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <span class="badge bg-emerald-soft text-emerald fw-semibold px-3 py-2 rounded-pill mb-2">
+        <i class="bi bi-shop-window me-1"></i> Directorio Patrocinado y Anuncios
+      </span>
+      <h2 class="fw-bold text-dark-green m-0">Gestión de Publicidad y Negocios</h2>
+      <p class="text-muted small m-0">Administra los comercios aliados que aparecen destacados en los itinerarios y
+        mapas de TingoGo.</p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" (click)="openCategoryModal()"
+        class="btn btn-outline-success rounded-pill px-3 py-2 fw-semibold">
+        <i class="bi bi-tags-fill me-1"></i> Nueva Categoría
+      </button>
+      <button type="button" (click)="goToNewPublicity()"
+        class="btn btn-emerald rounded-pill px-4 py-2 fw-semibold shadow-sm">
+        <i class="bi bi-plus-circle-fill me-1"></i> Registrar Nuevo Patrocinador
+      </button>
+    </div>
+  </div>
+
+  <!-- Tarjetas KPI Superiores -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="kpi-card card border-0 shadow-sm rounded-4 p-3 h-100">
+        <div class="d-flex align-items-center gap-3">
+          <div class="kpi-icon bg-emerald-soft text-emerald rounded-3">
+            <i class="bi bi-buildings-fill fs-4"></i>
+          </div>
+          <div>
+            <span class="text-muted small d-block">Total Patrocinadores</span>
+            <h4 class="fw-bold m-0 text-dark">{{ totalSponsors }}</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="kpi-card card border-0 shadow-sm rounded-4 p-3 h-100">
+        <div class="d-flex align-items-center gap-3">
+          <div class="kpi-icon bg-success-subtle text-success rounded-3">
+            <i class="bi bi-cash-stack fs-4"></i>
+          </div>
+          <div>
+            <span class="text-muted small d-block">Ingresos Mensuales Activos</span>
+            <h4 class="fw-bold m-0 text-dark">S/. {{ monthlyRevenue | number:'1.2-2' }}</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="kpi-card card border-0 shadow-sm rounded-4 p-3 h-100">
+        <div class="d-flex align-items-center gap-3">
+          <div class="kpi-icon bg-warning-subtle text-warning rounded-3">
+            <i class="bi bi-pause-circle-fill fs-4"></i>
+          </div>
+          <div>
+            <span class="text-muted small d-block">Anuncios Inactivos</span>
+            <h4 class="fw-bold m-0 text-dark">{{ pendingApprovals }}</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="kpi-card card border-0 shadow-sm rounded-4 p-3 h-100">
+        <div class="d-flex align-items-center gap-3">
+          <div class="kpi-icon bg-info-subtle text-info rounded-3">
+            <i class="bi bi-megaphone-fill fs-4"></i>
+          </div>
+          <div>
+            <span class="text-muted small d-block">Campañas Activas</span>
+            <h4 class="fw-bold m-0 text-dark">{{ activeCampaigns }}</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gráfico de Análisis + Panel Informativo -->
+  <div class="row g-4 mb-4">
+    <div class="col-12 col-lg-5">
+      <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-dark-green m-0">
+            <i class="bi bi-pie-chart-fill text-emerald me-2"></i>Patrocinadores por Categoría
+          </h5>
+        </div>
+        <div #businessCategoryChart class="chart-box"></div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+      <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white d-flex flex-column justify-content-center">
+        <h4 class="fw-bold text-dark-green mb-3">
+          <i class="bi bi-lightbulb-fill text-warning me-2"></i>Alcance del Directorio Patrocinado
+        </h4>
+        <p class="text-muted mb-3">
+          Configura cada negocio con visibilidad <strong>Global</strong> (aparece en todo el planificador) o vinculada
+          <strong>Por Atractivo</strong> (se sugiere cuando el turista añade un destino específico).
+        </p>
+        <ul class="text-muted small ps-3 mb-3">
+          <li class="mb-2">
+            <i class="bi bi-building-check text-emerald me-1"></i>
+            <strong>Hoteles y Alojamientos:</strong> Sugeridos automáticamente para estancias de varios días.
+          </li>
+          <li class="mb-2">
+            <i class="bi bi-cup-hot-fill text-emerald me-1"></i>
+            <strong>Restaurantes y Cafeterías:</strong> Puntos gastronómicos destacados en cada jornada de ruta.
+          </li>
+          <li>
+            <i class="bi bi-tag-fill text-emerald me-1"></i>
+            <strong>Categorías Dinámicas:</strong> Crea o edita categorías directamente desde el botón <em>Nueva
+              Categoría</em> o el ícono de lápiz.
+          </li>
+        </ul>
+        <div class="d-flex flex-wrap gap-2 mt-1">
+          <span *ngFor="let cat of categories; trackBy: trackByCategoryId"
+            class="badge bg-light text-dark border px-3 py-2 rounded-pill">
+            <i class="bi bi-bookmark-fill text-emerald me-1"></i>{{ cat.name }}
+            <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Editar categoría"
+              (click)="openCategoryModal(cat)">
+              <i class="bi bi-pencil-fill"></i>
+            </button>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla CRUD de Comercios Patrocinados -->
+  <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+    <div class="p-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <h5 class="fw-bold text-dark-green m-0">
+        <i class="bi bi-table text-emerald me-2"></i>Listado de Comercios y Anunciantes
+      </h5>
+
+      <div class="search-box position-relative">
+        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+        <input type="text" class="form-control ps-5 rounded-pill" placeholder="Buscar comercio o dueño..."
+          [ngModel]="searchTerm" (ngModelChange)="onSearchChange($event)">
+      </div>
+    </div>
+
+    <div *ngIf="isLoading && businesses.length === 0" class="text-center py-5 text-muted">
+      <div class="spinner-border spinner-border-sm text-emerald me-2" role="status"></div>
+      Cargando negocios patrocinados...
+    </div>
+
+    <div class="table-responsive position-relative">
+      <div *ngIf="isTableLoading" class="position-absolute top-0 end-0 m-2 badge bg-light text-dark border shadow-sm"
+        style="z-index: 2;">
+        <span class="spinner-border spinner-border-sm text-emerald me-1"></span>Actualizando...
+      </div>
+
+      <table class="table table-hover align-middle mb-0 publicity-table">
+        <thead>
+          <tr>
+            <th class="ps-4" style="width: 75px;">ID</th>
+            <th>Comercio / Alcance</th>
+            <th>Categoría</th>
+            <th>Propietario / Contacto</th>
+            <th class="text-center">Cuota Mensual</th>
+            <th class="text-center">Estado</th>
+            <th class="text-end pe-4" style="width: 175px;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of businesses; trackBy: trackByBusinessId" class="publicity-row">
+            <td class="ps-4">
+              <span class="id-pill">#{{ item.idBusiness }}</span>
+            </td>
+
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img [src]="item.imageUrl || 'img/selva3.png'" [alt]="item.name"
+                  class="business-thumb rounded-3 border flex-shrink-0">
+                <div class="min-w-0">
+                  <span class="fw-bold text-dark d-block text-truncate">{{ item.name }}</span>
+                  <span class="scope-pill mt-1 d-inline-flex align-items-center gap-1"
+                    [ngClass]="isGlobalScope(item) ? 'scope-global' : 'scope-place'">
+                    <i class="bi" [ngClass]="isGlobalScope(item) ? 'bi-globe2' : 'bi-geo-alt-fill'"></i>
+                    <span class="text-truncate" style="max-width: 230px;">{{ getScopeLabel(item) }}</span>
+                  </span>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <span class="category-pill">
+                <i class="bi bi-tag-fill me-1"></i>{{ item.categoryName }}
+              </span>
+            </td>
+
+            <td>
+              <span class="fw-semibold text-dark d-block">{{ item.ownerName }}</span>
+              <a *ngIf="item.whatsappNumber" [href]="getWhatsAppLink(item.whatsappNumber)" target="_blank"
+                rel="noopener noreferrer"
+                class="whatsapp-link small text-decoration-none d-inline-flex align-items-center gap-1 mt-0.5"
+                title="Chatear por WhatsApp">
+                <i class="bi bi-whatsapp text-success"></i>
+                <span>{{ item.whatsappNumber }}</span>
+              </a>
+            </td>
+
+            <td class="text-center">
+              <span class="fee-pill">S/. {{ item.monthlyFee | number:'1.2-2' }}</span>
+            </td>
+
+            <td class="text-center">
+              <span class="status-pill" [ngClass]="item.state ? 'status-active' : 'status-suspended'">
+                <span class="status-dot"></span>
+                {{ getUiStatus(item) }}
+              </span>
+            </td>
+
+            <td class="text-end pe-4">
+              <div class="d-inline-flex justify-content-end align-items-center gap-1.5">
+                <button type="button" (click)="goToDetailPublicity(item)" class="action-btn btn-action-view"
+                  title="Ver detalles completos">
+                  <i class="bi bi-eye-fill"></i>
+                </button>
+
+                <button type="button" (click)="openConfirmModal(item, 'toggle')" class="action-btn"
+                  [ngClass]="item.state ? 'btn-action-pause' : 'btn-action-play'"
+                  [title]="item.state ? 'Suspender campaña' : 'Reactivar campaña'">
+                  <i class="bi" [ngClass]="item.state ? 'bi-pause-fill' : 'bi-play-fill'"></i>
+                </button>
+
+                <button type="button" (click)="goToEditPublicity(item)" class="action-btn btn-action-edit"
+                  title="Editar comercio patrocinado">
+                  <i class="bi bi-pencil-fill"></i>
+                </button>
+
+                <button type="button" (click)="openConfirmModal(item, 'delete')" class="action-btn btn-action-delete"
+                  title="Eliminar registro">
+                  <i class="bi bi-trash-fill"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="!isLoading && businesses.length === 0">
+            <td colspan="7" class="text-center py-5 text-muted">
+              <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+              No se encontraron comercios{{ searchTerm ? ' que coincidan con "' + searchTerm + '"' : '' }}.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Paginación -->
+    <div *ngIf="totalPages > 1"
+      class="px-4 py-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2 small text-muted">
+      <span>Mostrando página <strong>{{ pageNumber }}</strong> de <strong>{{ totalPages }}</strong> ({{ totalItems }}
+        registros)</span>
+      <div class="d-flex gap-1">
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" [disabled]="pageNumber <= 1"
+          (click)="goToPage(pageNumber - 1)">
+          <i class="bi bi-chevron-left"></i> Anterior
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3"
+          [disabled]="pageNumber >= totalPages" (click)="goToPage(pageNumber + 1)">
+          Siguiente <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========================================================= -->
+<!-- 0. MODAL: CREAR / EDITAR CATEGORÍA DE NEGOCIO             -->
+<!-- ========================================================= -->
+<div *ngIf="isCategoryModalOpen" class="modal-backdrop-custom d-flex align-items-center justify-content-center p-3">
+  <div class="modal-dialog-custom bg-white rounded-4 shadow-lg overflow-hidden w-100" style="max-width: 440px;">
+    <div class="p-4 border-bottom d-flex justify-content-between align-items-center bg-light">
+      <h5 class="fw-bold text-dark-green m-0">
+        <i class="bi me-1" [ngClass]="editingCategoryId !== null ? 'bi-pencil-square' : 'bi-tags-fill'"></i>
+        {{ editingCategoryId !== null ? 'Editar Categoría' : 'Nueva Categoría de Negocio' }}
+      </h5>
+      <button type="button" class="btn-close" (click)="closeCategoryModal()" aria-label="Cerrar"></button>
+    </div>
+
+    <form (ngSubmit)="saveCategory()" class="p-4">
+      <div *ngIf="errorMessage" class="alert alert-danger py-2 small rounded-3">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ errorMessage }}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold small text-dark">Nombre de la Categoría *</label>
+        <input type="text" class="form-control rounded-3" name="categoryName" required
+          placeholder="Ej. Artesanías, Restaurantes, Hospedajes" [(ngModel)]="categoryNameInput">
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mt-4 pt-2 border-top">
+        <button type="button" class="btn btn-light rounded-pill px-4" (click)="closeCategoryModal()">
+          <i class="bi bi-x-lg me-1"></i>Cancelar
+        </button>
+        <button type="submit" class="btn btn-emerald rounded-pill px-4 fw-semibold"
+          [disabled]="isSaving || !categoryNameInput.trim()">
+          <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-1"></span>
+          <i *ngIf="!isSaving" class="bi bi-check-lg me-1"></i>
+          {{ editingCategoryId !== null ? 'Guardar Cambios' : 'Crear Categoría' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- 3. MODAL: CONFIRMACIÓN DE ACCIÓN (PAUSAR / ELIMINAR)      -->
+<!-- ========================================================= -->
+<div *ngIf="isConfirmModalOpen && targetBusiness"
+  class="modal-backdrop-custom d-flex align-items-center justify-content-center p-3">
+  <div class="modal-dialog-custom bg-white rounded-4 shadow-lg overflow-hidden w-100" style="max-width: 440px;">
+
+    <div class="p-4 text-center">
+      <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle"
+        style="width: 60px; height: 60px;" [ngClass]="{
+             'bg-success-subtle text-success': confirmActionType === 'toggle' && !targetBusiness.state,
+             'bg-warning-subtle text-warning': confirmActionType === 'toggle' && targetBusiness.state,
+             'bg-danger-subtle text-danger': confirmActionType === 'delete'
+           }">
+        <i class="bi fs-3" [ngClass]="{
+             'bi-play-circle-fill': confirmActionType === 'toggle' && !targetBusiness.state,
+             'bi-pause-circle-fill': confirmActionType === 'toggle' && targetBusiness.state,
+             'bi-exclamation-triangle-fill': confirmActionType === 'delete'
+           }"></i>
+      </div>
+
+      <h5 class="fw-bold text-dark mb-2">
+        <ng-container [ngSwitch]="confirmActionType">
+          <span *ngSwitchCase="'toggle'">
+            {{ targetBusiness.state ? '¿Suspender Campaña?' : '¿Reactivar Campaña?' }}
+          </span>
+          <span *ngSwitchCase="'delete'">¿Eliminar Patrocinador?</span>
+        </ng-container>
+      </h5>
+
+      <p class="text-muted small mb-4">
+        <ng-container [ngSwitch]="confirmActionType">
+          <span *ngSwitchCase="'toggle'">
+            {{ targetBusiness.state
+            ? 'El anuncio de ' + targetBusiness.name + ' dejará de mostrarse temporalmente en los itinerarios.'
+            : 'El anuncio de ' + targetBusiness.name + ' volverá a estar visible en el directorio.' }}
+          </span>
+          <span *ngSwitchCase="'delete'">
+            Estás a punto de eliminar permanentemente a <strong>{{ targetBusiness.name }}</strong>. Esta acción no se
+            puede deshacer.
+          </span>
+        </ng-container>
+      </p>
+
+      <div class="d-flex justify-content-center gap-2">
+        <button type="button" class="btn btn-light rounded-pill px-4" (click)="closeConfirmModal()">
+          <i class="bi bi-x-lg me-1"></i>Cancelar
+        </button>
+        <button type="button" class="btn rounded-pill px-4 fw-semibold" [ngClass]="{
+          'btn-success': confirmActionType === 'toggle' && !targetBusiness.state,
+          'btn-warning text-dark': confirmActionType === 'toggle' && targetBusiness.state,
+          'btn-danger': confirmActionType === 'delete'
+        }" [disabled]="isSaving" (click)="executeConfirmedAction()">
+          <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-1"></span>
+          <i *ngIf="!isSaving" class="bi bi-check-lg me-1"></i>Confirmar
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

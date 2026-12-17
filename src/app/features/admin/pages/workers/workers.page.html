@@ -102,13 +102,11 @@
                         </td>
                         <td class="text-end px-3">
                             <div class="d-flex justify-content-end gap-2">
-                                <!-- 📝 Botón Editar: Enfoque Esmeralda TingoGo -->
                                 <button (click)="abrirEditar(trabajador)" class="btn btn-icon-action btn-edit-action"
                                     title="Editar Permisos">
                                     <i class="bi bi-pencil-square"></i>
                                 </button>
 
-                                <!-- 🗑️ Botón Eliminar: Enfoque Alerta Destructiva -->
                                 <button (click)="abrirEliminar(trabajador)"
                                     class="btn btn-icon-action btn-delete-action" title="Eliminar Permanentemente">
                                     <i class="bi bi-trash3-fill"></i>
@@ -126,7 +124,6 @@
             </table>
         </div>
 
-        <!-- 📊 CONTROL DE PAGINACIÓN ACTUALIZADO A SINTAXIS MODERNA -->
         @if (totalPages > 1) {
         <div
             class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4 pt-3 border-top border-light-subtle">

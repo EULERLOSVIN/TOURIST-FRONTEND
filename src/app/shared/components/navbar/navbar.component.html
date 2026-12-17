@@ -1,12 +1,38 @@
 <header class="navbar navbar-expand bg-white px-4 border-bottom fixed-top shadow-sm">
     <div class="container-fluid d-flex justify-content-between align-items-center">
 
-        <a class="navbar-brand fw-bold logo-tingogo" href="#">TOURIST</a>
+        <a class="navbar-brand fw-bold logo-tingogo" routerLink="/">TOURIST</a>
 
-        <div class="d-flex gap-4 align-items-center style-icons">
-            <!-- <a href="#" class="text-dark"><i class="bi bi-search fs-5"></i></a> -->
-            <a routerLink="/admin/login" class="text-dark"><i class="bi bi-person-circle fs-2"></i></a>
-            <!-- <a href="#" class="text-dark"><i class="bi bi-bag-dash fs-5"></i></a> -->
+        <div class="d-flex gap-3 gap-md-4 align-items-center style-icons">
+            <!-- 🧳 Mi Itinerario: lleva a /login si no hay sesión iniciada, o a /itinerary si ya inició sesión -->
+            <a href="/itinerary" (click)="irAItinerario($event)"
+               class="text-dark text-decoration-none d-flex align-items-center gap-2 fw-semibold fs-6"
+               title="Mi Itinerario de Viaje">
+                <i class="bi bi-briefcase-fill text-success fs-4"></i>
+                <span class="d-none d-md-inline">Mi Itinerario</span>
+            </a>
+
+            @if (sesionActiva) {
+                <span class="small fw-semibold text-success d-none d-lg-inline">
+                    <i class="bi bi-person-check-fill me-1"></i>{{ sesionActiva.name }}
+                </span>
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3"
+                        (click)="cerrarSesionTurista()" title="Cerrar sesión de turista">
+                    Salir
+                </button>
+            } @else {
+                <a routerLink="/login"
+                   class="btn btn-success btn-sm rounded-pill px-3 fw-semibold d-flex align-items-center gap-1"
+                   title="Iniciar sesión o crear cuenta de turista">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    <span>Ingresar</span>
+                </a>
+            }
+
+            <!-- 🔐 Acceso independiente para administradores -->
+            <a routerLink="/admin/login" class="text-dark" title="Acceso Administrativo">
+                <i class="bi bi-person-circle fs-2"></i>
+            </a>
         </div>
 
     </div>

@@ -23,10 +23,10 @@
         <div class="search-bar-container bg-white rounded-pill d-flex align-items-center p-2 shadow w-100">
           <i class="bi bi-search text-muted ms-3 me-2 fs-5"></i>
           <input type="text" class="form-control border-0 bg-transparent text-muted px-2 shadow-none"
-            placeholder="Buscar lugares, cataratas, cuevas..."
-            [(ngModel)]="filtros.searchTerm"
-            (input)="onSearchInput()">
-          <button class="btn btn-dark-green rounded-pill px-5 py-2 fw-medium" (click)="consultarDestinos(true)">Buscar</button>
+            placeholder="Buscar lugares, cataratas, cuevas..." [(ngModel)]="filtros.searchTerm"
+            (input)="onSearchInput()" (keyup.enter)="consultarDestinos(true, true)">
+          <button type="button" class="btn btn-dark-green rounded-pill px-5 py-2 fw-medium"
+            (click)="consultarDestinos(true, true)">Buscar</button>
         </div>
       </div>
 
@@ -34,24 +34,105 @@
   </div>
 </section>
 
-<section class="bg-white py-5">
+<!-- ========================================================================== -->
+<!-- 🎁 CARRUSEL AUTOMÁTICO DE PUBLICIDAD GLOBAL (DESDE SQL SERVER)             -->
+<!-- ========================================================================== -->
+@if (anunciosPublicitarios.length > 0) {
+<section class="container my-5">
+  <div class="row">
+    <div class="col-12">
+      <div id="autoSponsorCarousel" class="carousel slide carousel-fade shadow rounded-4 overflow-hidden"
+        data-bs-ride="carousel" data-bs-interval="4500" data-bs-pause="hover">
+        <div class="carousel-inner">
+
+          @for (ad of anunciosPublicitarios; track ad.id; let first = $first) {
+          <div class="carousel-item" [class.active]="first" data-bs-interval="4500">
+            <div class="position-relative text-white overflow-hidden"
+              style="min-height: 290px; background: linear-gradient(125deg, #072a1a 0%, #0f4c32 58%, #166543 100%);">
+
+              <div class="row g-0 align-items-stretch" style="min-height: 290px;">
+                <!-- Columna izquierda: Información y botones -->
+                <div class="col-12 col-md-7 col-lg-8 p-4 p-md-5 d-flex flex-column justify-content-center z-1">
+                  <!-- Categoría y Ubicación del Negocio -->
+                  <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                    <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill">
+                      <i class="bi bi-star-fill me-1"></i> Patrocinado: {{ ad.category }}
+                    </span>
+                    <span class="small text-white-50">
+                      <i class="bi bi-geo-alt-fill text-danger me-1"></i>
+                      <strong class="text-white">{{ ad.negocioName }}</strong> ({{ ad.location }})
+                    </span>
+                  </div>
+
+                  <!-- Título y Descripción -->
+                  <h3 class="fw-bold text-white mb-2 fs-3 fs-md-2">{{ ad.title }}</h3>
+                  <p class="text-white-75 mb-4 small fs-6">{{ ad.subtitle }}</p>
+
+                  <!-- Botones de WhatsApp y Google Maps -->
+                  <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <button type="button"
+                      class="btn btn-success rounded-pill px-4 py-2 fw-semibold shadow-sm d-flex align-items-center gap-2"
+                      (click)="contactarSponsor(ad.whatsappNumber, ad.negocioName)">
+                      <i class="bi bi-whatsapp fs-5"></i>
+                      <span>Contactar: +51 {{ ad.whatsappNumber }}</span>
+                    </button>
+
+                    @if (ad.linkGoogleMaps) {
+                    <a [href]="ad.linkGoogleMaps" target="_blank" rel="noopener noreferrer"
+                      class="btn btn-light text-dark rounded-pill px-4 py-2 fw-semibold shadow-sm d-flex align-items-center gap-2">
+                      <i class="bi bi-geo-alt-fill text-danger"></i>
+                      <span>Google Maps</span>
+                    </a>
+                    }
+
+                    <span class="small text-white-50 fst-italic ms-1">¡Escríbenos y menciona TingoGo!</span>
+                  </div>
+                </div>
+
+                <!-- Columna derecha: Imagen nítida del negocio patrocinado -->
+                <div class="col-12 col-md-5 col-lg-4 position-relative">
+                  <img [src]="ad.imageUrl || 'img/selva3.png'" [alt]="ad.negocioName" class="w-100 h-100 d-block"
+                    style="min-height: 230px; max-height: 330px; object-fit: cover; object-position: center;">
+                </div>
+              </div>
+
+            </div>
+          </div>
+          }
+
+        </div>
+
+        <!-- Indicadores de puntos del carrusel (solo si hay más de 1 anuncio) -->
+        @if (anunciosPublicitarios.length > 1) {
+        <div class="carousel-indicators mb-2">
+          @for (ad of anunciosPublicitarios; track ad.id; let i = $index) {
+          <button type="button" data-bs-target="#autoSponsorCarousel" [attr.data-bs-slide-to]="i"
+            [class.active]="i === 0" [attr.aria-label]="'Slide ' + (i+1)"></button>
+          }
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+}
+
+<section #destinosSection class="bg-white py-5" style="scroll-margin-top: 80px;">
   <div class="container">
 
     <!-- 🏷️ Botones de Filtrado Dinámicos desde SQL Server -->
     <div class="row mb-4">
       <div class="col-12 d-flex flex-wrap gap-2 align-items-center">
-        <button class="btn btn-filter" 
-                [ngClass]="{'active': categoriaActivaId === 0}"
-                (click)="filtrarPorCategoria(0)">
+        <button type="button" class="btn btn-filter" [ngClass]="{'active': categoriaActivaId === 0}"
+          (click)="filtrarPorCategoria(0)">
           <i class="bi bi-grid-fill me-1"></i> Todos
         </button>
-        
+
         @for (cat of categorias; track cat.idCategory) {
-          <button class="btn btn-filter"
-                  [ngClass]="{'active': categoriaActivaId === cat.idCategory}"
-                  (click)="filtrarPorCategoria(cat.idCategory)">
-            <i class="bi bi-compass-fill me-1"></i> {{ cat.categoryName }}
-          </button>
+        <button type="button" class="btn btn-filter" [ngClass]="{'active': categoriaActivaId === cat.idCategory}"
+          (click)="filtrarPorCategoria(cat.idCategory)">
+          <i class="bi bi-compass-fill me-1"></i> {{ cat.categoryName }}
+        </button>
         }
       </div>
     </div>
@@ -62,47 +143,47 @@
       </div>
     </div>
 
-    <!-- 🗺️ Grilla de Atractivos Reales (3 POR FILA EN PANTALLAS GRANDES) -->
+    <!-- 🗺️ Grilla de Atractivos -->
     <div class="row g-4">
       @if (cargando) {
-        <div class="w-100 text-center p-5 text-muted">
-          <div class="spinner-border text-success mb-2" role="status"></div>
-          <span class="d-block small">Explorando destinos en Tingo María...</span>
-        </div>
+      <div class="w-100 text-center p-5 text-muted">
+        <div class="spinner-border text-success mb-2" role="status"></div>
+        <span class="d-block small">Explorando destinos en Tingo María...</span>
+      </div>
       } @else {
-        @for (destino of destinos; track destino.idPlace) {
-        <div class="col-12 col-md-6 col-lg-4">
+      @for (destino of destinos; track destino.idPlace) {
+      <div class="col-12 col-md-6 col-lg-4">
 
-          <div class="card destination-card border-0 overflow-hidden shadow-sm position-relative"
-            [routerLink]="['/detail', destino.idPlace]" 
-            [state]="{ data: destino }" 
-            style="cursor: pointer;">
+        <div class="card destination-card border-0 overflow-hidden shadow-sm position-relative"
+          [routerLink]="['/detail', destino.idPlace]" [state]="{ data: destino }" style="cursor: pointer;">
 
-            <img [src]="destino.galleryUrls.length > 0 ? destino.galleryUrls[0] : 'assets/img/placeholder.jpg'" 
-                 [alt]="destino.name" 
-                 class="card-img-top destination-img">
+          <img [src]="destino.galleryUrls.length > 0 ? destino.galleryUrls[0] : 'assets/img/placeholder.jpg'"
+            [alt]="destino.name" class="card-img-top destination-img">
 
-            <button class="btn btn-heart position-absolute top-0 end-0 m-3 shadow-sm" 
-              (click)="toggleFavorito(destino.idPlace); $event.stopPropagation()">
-              <i class="bi" [ngClass]="esFavorito(destino.idPlace) ? 'bi-heart-fill text-danger' : 'bi-heart'"></i>
-            </button>
+          <!-- 🧳 BOTÓN: Agregar a Mi Itinerario -->
+          <button type="button"
+            class="btn btn-itinerary position-absolute top-0 end-0 m-3 shadow-sm rounded-circle d-flex align-items-center justify-content-center"
+            title="Agregar a mi Itinerario" (click)="abrirModalItinerario(destino); $event.stopPropagation()">
+            <i class="bi bi-briefcase-fill text-emerald fs-5"></i>
+          </button>
 
-            <div class="card-body-overlay position-absolute bg-white-blur rounded-4">
-              <span class="badge mb-2 bg-emerald-tag">{{ destino.categoryName }}</span>
-              <h4 class="card-title fw-bold m-0 text-dark-green text-truncate" [title]="destino.name">{{ destino.name }}</h4>
-              <p class="card-text text-muted small mt-1 mb-0 text-truncate">
-                <i class="bi bi-geo-alt-fill me-1 text-danger"></i> {{ destino.ubication }}
-              </p>
-            </div>
-
+          <div class="card-body-overlay position-absolute bg-white-blur rounded-4">
+            <span class="badge mb-2 bg-emerald-tag">{{ destino.categoryName }}</span>
+            <h4 class="card-title fw-bold m-0 text-dark-green text-truncate" [title]="destino.name">{{ destino.name }}
+            </h4>
+            <p class="card-text text-muted small mt-1 mb-0 text-truncate">
+              <i class="bi bi-geo-alt-fill me-1 text-danger"></i> {{ destino.ubication }}
+            </p>
           </div>
+
         </div>
-        } @empty {
-        <div class="w-100 text-center p-5 text-muted">
-          <i class="bi bi-exclamation-triangle fs-2 d-block mb-2"></i>
-          No se encontraron atractivos públicos con los criterios ingresados.
-        </div>
-        }
+      </div>
+      } @empty {
+      <div class="w-100 text-center p-5 text-muted">
+        <i class="bi bi-exclamation-triangle fs-2 d-block mb-2"></i>
+        No se encontraron atractivos públicos con los criterios ingresados.
+      </div>
+      }
       }
     </div>
 
@@ -110,9 +191,8 @@
     @if (!cargando && totalPages > 1) {
     <div class="row mt-5">
       <div class="col-12 d-flex justify-content-center align-items-center gap-3">
-        <button class="btn btn-pagination px-4 py-2 rounded-pill fw-semibold shadow-xs"
-                [disabled]="filtros.pageNumber === 1"
-                (click)="cambiarPagina(filtros.pageNumber - 1)">
+        <button type="button" class="btn btn-pagination px-4 py-2 rounded-pill fw-semibold shadow-xs"
+          [disabled]="filtros.pageNumber === 1" (click)="cambiarPagina(filtros.pageNumber - 1)">
           <i class="bi bi-chevron-left me-1"></i> Anteriores
         </button>
 
@@ -120,9 +200,8 @@
           Página {{ filtros.pageNumber }} de {{ totalPages }}
         </span>
 
-        <button class="btn btn-pagination px-4 py-2 rounded-pill fw-semibold shadow-xs"
-                [disabled]="filtros.pageNumber === totalPages"
-                (click)="cambiarPagina(filtros.pageNumber + 1)">
+        <button type="button" class="btn btn-pagination px-4 py-2 rounded-pill fw-semibold shadow-xs"
+          [disabled]="filtros.pageNumber === totalPages" (click)="cambiarPagina(filtros.pageNumber + 1)">
           Siguientes <i class="bi bi-chevron-right ms-1"></i>
         </button>
       </div>
@@ -131,3 +210,61 @@
 
   </div>
 </section>
+
+<!-- 🧳 MODAL DE SELECCIÓN DE DÍA (Bootstrap) -->
+<div class="modal fade" id="modalItinerario" tabindex="-1" aria-labelledby="modalItinerarioLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+
+      <div class="modal-header bg-success text-white rounded-top-4">
+        <h5 class="modal-title fw-bold" id="modalItinerarioLabel">
+          <i class="bi bi-briefcase-fill me-2"></i> Agregar a mi Itinerario
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body p-4">
+        @if (destinoSeleccionadoParaItinerario) {
+        <div class="mb-3">
+          <span class="badge bg-emerald-tag mb-1">{{ destinoSeleccionadoParaItinerario.categoryName }}</span>
+          <h4 class="fw-bold text-dark-green">{{ destinoSeleccionadoParaItinerario.name }}</h4>
+          <p class="text-muted small mb-0"><i class="bi bi-geo-alt-fill text-danger me-1"></i> {{
+            destinoSeleccionadoParaItinerario.ubication }}</p>
+        </div>
+        }
+
+        <div class="mb-3">
+          <label for="selectDia" class="form-label fw-semibold text-secondary">¿A qué día deseas agregarlo?</label>
+          @if (cargandoDiasItinerario) {
+          <div class="text-muted small py-2">
+            <span class="spinner-border spinner-border-sm text-success me-1"></span> Cargando días de tu itinerario...
+          </div>
+          } @else {
+          <select id="selectDia" class="form-select form-select-lg rounded-3" [(ngModel)]="diaSeleccionado">
+            @for (day of diasDisponiblesItinerario; track day.idItineraryDay || day.dayNumber) {
+            <option [ngValue]="day.dayNumber">Día {{ day.dayNumber }} @if (day.date) { ({{ day.date }}) }</option>
+            }
+            @if (diasDisponiblesItinerario.length === 0) {
+            <option [ngValue]="1">Día 1</option>
+            }
+          </select>
+          }
+        </div>
+      </div>
+
+      <div class="modal-footer border-0 p-3 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal"
+          [disabled]="guardandoItinerario">Cancelar</button>
+        <button type="button" class="btn btn-success rounded-pill px-4" (click)="confirmarAgregarItinerario()"
+          [disabled]="guardandoItinerario || cargandoDiasItinerario">
+          @if (guardandoItinerario) {
+          <span class="spinner-border spinner-border-sm me-1"></span> Guardando...
+          } @else {
+          <i class="bi bi-check-lg me-1"></i> Guardar
+          }
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

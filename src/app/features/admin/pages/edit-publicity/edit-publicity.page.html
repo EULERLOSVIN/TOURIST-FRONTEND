@@ -1,0 +1,243 @@
+<div class="new-publicity-container p-4">
+
+  <!-- Encabezado de página -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <span class="badge bg-emerald-soft text-emerald fw-semibold px-3 py-2 rounded-pill mb-2">
+        <i class="bi bi-pencil-square me-1"></i> Editar Patrocinador
+      </span>
+      <h2 class="fw-bold text-dark-green m-0">Editar Comercio Patrocinado</h2>
+      <p class="text-muted small m-0">Actualiza la información del comercio aliado, vigencia de campaña, alcance e imagen.</p>
+    </div>
+
+    <button type="button" (click)="cancel()" class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-semibold">
+      <i class="bi bi-arrow-left me-1"></i> Volver al Listado
+    </button>
+  </div>
+
+  <!-- Alerta de error -->
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+    <button type="button" class="btn-close" (click)="errorMessage = ''" aria-label="Cerrar"></button>
+  </div>
+
+  <!-- Cargando datos -->
+  <div *ngIf="isLoading" class="card border-0 shadow-sm rounded-4 p-5 bg-white text-center text-muted">
+    <div class="spinner-border text-success mx-auto mb-2" role="status"></div>
+    <span class="small">Cargando datos del patrocinador...</span>
+  </div>
+
+  <form *ngIf="!isLoading" (ngSubmit)="updateBusiness()" #editBusinessForm="ngForm">
+    <div class="row g-4">
+
+      <!-- Columna izquierda: Secciones principales -->
+      <div class="col-12 col-lg-8">
+
+        <!-- 1. Información del Negocio -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+          <h5 class="fw-bold text-dark-green mb-3">
+            <i class="bi bi-shop text-emerald me-2"></i>1. Información del Negocio
+          </h5>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold small text-dark">Nombre del Negocio / Comercio *</label>
+              <input type="text" class="form-control rounded-3" name="name" required
+                placeholder="Ej. Detalles ML" [(ngModel)]="formBusiness.name">
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold small text-dark">Categoría *</label>
+              <select class="form-select rounded-3" name="idBusinessCategory" required
+                [(ngModel)]="formBusiness.idBusinessCategory">
+                <option *ngFor="let cat of categories; trackBy: trackByCategoryId" [ngValue]="cat.idBusinessCategory">
+                  {{ cat.name }}
+                </option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-8">
+              <label class="form-label fw-semibold small text-dark">Descripción Corta *</label>
+              <input type="text" class="form-control rounded-3" name="shortDescription" required
+                placeholder="Ej. Venta de artesanías y arreglos personalizados" [(ngModel)]="formBusiness.shortDescription">
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label class="form-label fw-semibold small text-dark">Cuota Mensual (S/.) *</label>
+              <input type="number" class="form-control rounded-3" name="monthlyFee" min="0" step="1" required
+                (keydown)="blockNonNumericKeys($event, false)"
+                (input)="onMonthlyFeeInput($event)"
+                [(ngModel)]="formBusiness.monthlyFee">
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Propietario, Contacto y Ubicación -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+          <h5 class="fw-bold text-dark-green mb-3">
+            <i class="bi bi-geo-alt text-emerald me-2"></i>2. Propietario, Contacto y Ubicación
+          </h5>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold small text-dark">Nombre del Propietario *</label>
+              <input type="text" class="form-control rounded-3" name="ownerName" required
+                placeholder="Ej. Euler Martinez" [(ngModel)]="formBusiness.ownerName">
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold small text-dark">Teléfono / WhatsApp (9 dígitos) *</label>
+              <input type="text" inputmode="numeric" maxlength="9" class="form-control rounded-3" name="whatsappNumber" required
+                placeholder="978540727"
+                (keydown)="blockNonNumericKeys($event, false)"
+                (input)="onPhoneInput($event)"
+                [(ngModel)]="formBusiness.whatsappNumber">
+              <div class="form-text small">Solo números (máximo 9 dígitos).</div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold small text-dark">Dirección *</label>
+              <input type="text" class="form-control rounded-3" name="address" required
+                placeholder="Ej. Jr. 6 de Agosto, Tingo María" [(ngModel)]="formBusiness.address">
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold small text-dark">Ubicación en Google Maps</label>
+              <div class="input-group">
+                <input type="url" class="form-control rounded-start-3" name="linkGoogleMaps"
+                  placeholder="Pega enlace o coordenadas (ej. -9.295, -76.001)"
+                  [(ngModel)]="formBusiness.linkGoogleMaps"
+                  (blur)="normalizarEnlaceMapsSiCoordenadas()">
+                <button type="button" class="btn btn-outline-success"
+                  (click)="generarEnlaceMapsDesdeDatos()"
+                  title="Generar enlace de Google Maps con el nombre y dirección">
+                  <i class="bi bi-magic"></i> Generar
+                </button>
+                <a *ngIf="formBusiness.linkGoogleMaps.trim()"
+                  [href]="formBusiness.linkGoogleMaps.trim()"
+                  target="_blank" rel="noopener noreferrer"
+                  class="btn btn-outline-primary rounded-end-3"
+                  title="Probar enlace en Google Maps">
+                  <i class="bi bi-box-arrow-up-right"></i>
+                </a>
+              </div>
+              <div class="form-text small">
+                Puedes pegar un enlace de Google Maps, escribir coordenadas <code>lat, lng</code> o pulsar <strong>Generar</strong> usando el nombre y dirección.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Vigencia y Alcance -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+          <h5 class="fw-bold text-dark-green mb-3">
+            <i class="bi bi-calendar-range text-emerald me-2"></i>3. Vigencia y Alcance de Campaña
+          </h5>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold small text-dark">Alcance de Publicidad *</label>
+              <select class="form-select rounded-3" name="scope" [(ngModel)]="formBusiness.scope">
+                <option value="Global">Global (Todo el directorio)</option>
+                <option value="Por Atractivo">Específico por Atractivo</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold small text-dark">Estado de Campaña *</label>
+              <select class="form-select rounded-3" name="uiStatus" [(ngModel)]="formBusiness.uiStatus">
+                <option value="Activo">Activo (Visible al público)</option>
+                <option value="Suspendido">Suspendido</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold small text-dark">Fecha de Inicio *</label>
+              <input type="date" class="form-control rounded-3" name="startDate" required
+                [(ngModel)]="formBusiness.startDate">
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold small text-dark">Fecha de Fin *</label>
+              <input type="date" class="form-control rounded-3" name="endDate" required
+                [(ngModel)]="formBusiness.endDate">
+            </div>
+
+            <!-- Selector de atractivos por nombre -->
+            <div class="col-12" *ngIf="formBusiness.scope === 'Por Atractivo'">
+              <label class="form-label fw-semibold small text-dark d-flex justify-content-between align-items-center">
+                <span>Atractivos Turísticos Vinculados *</span>
+                <span class="badge bg-emerald-soft text-emerald">
+                  {{ formBusiness.selectedPlaceIds.length }} seleccionado(s)
+                </span>
+              </label>
+
+              <input type="text" class="form-control form-control-sm rounded-3 mb-2" name="placeSearchFilter"
+                placeholder="Buscar atractivo por nombre..." [(ngModel)]="placeSearchFilter">
+
+              <div class="places-box border rounded-3 p-3 bg-light">
+                <div class="form-check py-1" *ngFor="let place of filteredPlaces; trackBy: trackByPlaceId">
+                  <input class="form-check-input" type="checkbox" [id]="'edit_place_' + place.idPlace"
+                    [checked]="isPlaceSelected(place.idPlace)" (change)="togglePlaceSelection(place.idPlace)">
+                  <label class="form-check-label small text-dark" [for]="'edit_place_' + place.idPlace">
+                    {{ place.name }}
+                  </label>
+                </div>
+                <div *ngIf="filteredPlaces.length === 0" class="text-muted small py-2 text-center">
+                  No se encontraron atractivos disponibles.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna derecha: Imagen interactiva grande y acciones -->
+      <div class="col-12 col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+          <h5 class="fw-bold text-dark-green mb-2">
+            <i class="bi bi-image text-emerald me-2"></i>4. Imagen o Logo
+          </h5>
+          <p class="text-muted small mb-3">Haz clic en la imagen para seleccionar o reemplazar el archivo.</p>
+
+          <input #fileInput type="file" accept="image/*" class="d-none" (change)="onImageSelected($event)">
+
+          <div *ngIf="!formBusiness.imagePreviewUrl"
+            class="image-dropzone rounded-4 p-4 text-center"
+            (click)="triggerImagePicker()">
+            <i class="bi bi-cloud-arrow-up-fill fs-1 text-emerald d-block mb-2"></i>
+            <span class="fw-semibold text-dark d-block small">Seleccionar imagen</span>
+            <span class="text-muted" style="font-size: 0.78rem;">JPG, PNG o WEBP</span>
+          </div>
+
+          <div *ngIf="formBusiness.imagePreviewUrl">
+            <div class="preview-stage shadow-sm mb-2" (click)="triggerImagePicker()" title="Haz clic para cambiar imagen">
+              <button type="button" class="btn-remove-preview" aria-label="Quitar imagen" title="Quitar imagen"
+                (click)="clearSelectedImage($event)">
+                <i class="bi bi-x-lg"></i>
+              </button>
+              <img [src]="formBusiness.imagePreviewUrl" alt="Vista previa del patrocinador" class="preview-img-large">
+            </div>
+
+            <div class="text-muted text-truncate small">
+              <i class="bi bi-file-earmark-image text-emerald me-1"></i>{{ formBusiness.imageFileName }}
+            </div>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+          <h6 class="fw-bold text-dark-green mb-3">Guardar Cambios</h6>
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-emerald rounded-pill py-2 fw-semibold"
+              [disabled]="isSaving || !formBusiness.name.trim() || !formBusiness.shortDescription.trim() || !formBusiness.address.trim() || !formBusiness.ownerName.trim() || !formBusiness.whatsappNumber.trim() || !formBusiness.startDate || !formBusiness.endDate || !formBusiness.idBusinessCategory">
+              <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-1"></span>
+              <i *ngIf="!isSaving" class="bi bi-check2-circle me-1"></i>
+              Guardar Cambios
+            </button>
+            <button type="button" (click)="cancel()" class="btn btn-light border rounded-pill py-2">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </form>
+</div>

@@ -1,0 +1,107 @@
+<div class="container py-5 mt-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-5">
+      <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+
+        <div class="text-center mb-4">
+          <a routerLink="/" class="text-success text-decoration-none small fw-semibold">
+            <i class="bi bi-arrow-left me-1"></i> Volver al Inicio
+          </a>
+          <h2 class="fw-bold text-dark-green mt-2 mb-1">
+            {{ modoRegistro ? 'Crea tu Cuenta' : 'Inicia Sesión' }}
+          </h2>
+          <p class="text-muted small mb-0">
+            {{ modoRegistro ? 'Regístrate para guardar y organizar tu itinerario en TingoGo.' : 'Ingresa para acceder a tu itinerario personalizado.' }}
+          </p>
+        </div>
+
+        <!-- Selector Iniciar Sesión / Crear Cuenta -->
+        <div class="btn-group w-100 mb-4 rounded-pill overflow-hidden border">
+          <button type="button" class="btn py-2 fw-semibold"
+            [ngClass]="!modoRegistro ? 'btn-success text-white' : 'btn-light text-secondary'"
+            (click)="cambiarModo(false)">
+            Iniciar Sesión
+          </button>
+          <button type="button" class="btn py-2 fw-semibold"
+            [ngClass]="modoRegistro ? 'btn-success text-white' : 'btn-light text-secondary'"
+            (click)="cambiarModo(true)">
+            Crear Cuenta
+          </button>
+        </div>
+
+        @if (mensajeError) {
+        <div class="alert alert-danger rounded-3 py-2 px-3 small mb-3" role="alert">
+          <i class="bi bi-exclamation-circle-fill me-1"></i> {{ mensajeError }}
+        </div>
+        }
+
+        @if (mensajeExito) {
+        <div class="alert alert-success rounded-3 py-2 px-3 small mb-3" role="alert">
+          <i class="bi bi-check-circle-fill me-1"></i> {{ mensajeExito }}
+        </div>
+        }
+
+        @if (!modoRegistro) {
+        <!-- FORMULARIO INICIAR SESIÓN -->
+        <form (ngSubmit)="onLogin()">
+          <div class="mb-3">
+            <label for="loginEmail" class="form-label fw-semibold small text-secondary">Correo Electrónico</label>
+            <input id="loginEmail" type="email" class="form-control rounded-pill px-3 py-2"
+              [(ngModel)]="loginData.email" name="loginEmail" placeholder="turista@correo.com" required>
+          </div>
+
+          <div class="mb-4">
+            <label for="loginPassword" class="form-label fw-semibold small text-secondary">Contraseña</label>
+            <input id="loginPassword" type="password" class="form-control rounded-pill px-3 py-2"
+              [(ngModel)]="loginData.password" name="loginPassword" placeholder="••••••••" required>
+          </div>
+
+          <button type="submit" class="btn btn-success w-100 rounded-pill py-2 fw-semibold" [disabled]="cargando">
+            @if (cargando) {
+            <span class="spinner-border spinner-border-sm me-1"></span> Ingresando...
+            } @else {
+            Ingresar a mi Itinerario
+            }
+          </button>
+        </form>
+        } @else {
+        <!-- FORMULARIO CREAR CUENTA -->
+        <form (ngSubmit)="onRegister()">
+          <div class="mb-3">
+            <label for="regDni" class="form-label fw-semibold small text-secondary">DNI</label>
+            <input id="regDni" type="text" maxlength="8" class="form-control rounded-pill px-3 py-2"
+              [(ngModel)]="registerData.dni" name="regDni" placeholder="12345678" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="regName" class="form-label fw-semibold small text-secondary">Nombre Completo</label>
+            <input id="regName" type="text" class="form-control rounded-pill px-3 py-2"
+              [(ngModel)]="registerData.name" name="regName" placeholder="Tu nombre" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="regEmail" class="form-label fw-semibold small text-secondary">Correo Electrónico</label>
+            <input id="regEmail" type="email" class="form-control rounded-pill px-3 py-2"
+              [(ngModel)]="registerData.email" name="regEmail" placeholder="turista@correo.com" required>
+          </div>
+
+          <div class="mb-4">
+            <label for="regPassword" class="form-label fw-semibold small text-secondary">Contraseña</label>
+            <input id="regPassword" type="password" class="form-control rounded-pill px-3 py-2"
+              [(ngModel)]="registerData.password" name="regPassword" placeholder="Mínimo 6 caracteres" required>
+          </div>
+
+          <button type="submit" class="btn btn-success w-100 rounded-pill py-2 fw-semibold" [disabled]="cargando">
+            @if (cargando) {
+            <span class="spinner-border spinner-border-sm me-1"></span> Creando cuenta...
+            } @else {
+            Crear Cuenta y Continuar
+            }
+          </button>
+        </form>
+        }
+
+      </div>
+    </div>
+  </div>
+</div>

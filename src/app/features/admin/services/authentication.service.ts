@@ -82,4 +82,22 @@ export class AuthenticationService {
     getWorkersSummary(): Observable<Result<WorkersPageSummaryDto>> {
         return this.http.get<Result<WorkersPageSummaryDto>>(`${this.apiUrl}/summary`);
     }
+
+    saveSession(session: LoginResponseDto): void {
+        localStorage.setItem('tingogo_account', JSON.stringify(session));
+    }
+
+    getSession(): LoginResponseDto | null {
+        const raw = localStorage.getItem('tingogo_account');
+        if (!raw) return null;
+        try {
+            return JSON.parse(raw) as LoginResponseDto;
+        } catch {
+            return null;
+        }
+    }
+
+    clearSession(): void {
+        localStorage.removeItem('tingogo_account');
+    }
 }

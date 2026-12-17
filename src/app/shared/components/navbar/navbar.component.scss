@@ -5,16 +5,17 @@
   letter-spacing: -0.5px;
 }
 
-/* Estilos para los iconos del menú */
-.style-icons a {
+/* Estilos para los iconos y enlaces del menú */
+.style-icons a:not(.btn) {
   text-decoration: none;
-  color: #212529 !important; /* Gris oscuro text-dark de Bootstrap */
+  color: #212529 !important;
   opacity: 0.85;
   transition: opacity 0.2s ease, transform 0.2s ease;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
 }
 
-.style-icons a:hover {
+.style-icons a:not(.btn):hover {
   opacity: 1;
-  transform: scale(1.05); /* Sutil efecto de agrandado al pasar el mouse */
+  transform: scale(1.05);
 }

@@ -19,31 +19,24 @@ export class WorkersPage implements OnInit {
   private readonly authService = inject(AuthenticationService);
   private readonly cdr = inject(ChangeDetectorRef);
 
-  // Banderas de control de estado para los modales
   mostrarModal: boolean = false;
   mostrarEditarModal: boolean = false;
   mostrarEliminarModal: boolean = false;
 
   trabajadorSeleccionado: UserDetailsDto | null = null;
-
-  // Fuente de datos unificada (Grilla dinámica)
   trabajadores: UserDetailsDto[] = [];
 
-  // Variables para los contadores de las tarjetas superiores
   superAdminsCount: number = 0;
   contentEditorsCount: number = 0;
   supportStaffCount: number = 0;
 
-  // Listas de referencias para cargar los combos de los filtros
   rolesList: RoleLookupDto[] = [];
   statesList: AccountStateLookupDto[] = [];
 
-  // Modelos enlazados bidireccionalmente a los filtros de la interfaz [(ngModel)]
   searchTerm: string = '';
   selectedRole: string = '';
   selectedState: string = '';
 
-  // Configuración base de paginación
   pageNumber: number = 1;
   pageSize: number = 10;
   totalPages: number = 1;
@@ -53,7 +46,6 @@ export class WorkersPage implements OnInit {
     this.cargarListaTrabajadores();
   }
 
-  // 📊 Recupera contadores superiores y datos para los <select>
   cargarMetadatosDashboard(): void {
     this.authService.getWorkersSummary().subscribe({
       next: (response: Result<WorkersPageSummaryDto>) => {
@@ -71,7 +63,6 @@ export class WorkersPage implements OnInit {
     });
   }
 
-  // 📋 Carga la grilla de usuarios aplicando filtros asíncronos en el backend
   cargarListaTrabajadores(): void {
     const filtros = {
       searchTerm: this.searchTerm,
@@ -93,7 +84,6 @@ export class WorkersPage implements OnInit {
     });
   }
 
-  // 🔄 Métodos de navegación para la paginación
   cambiarPagina(nuevaPagina: number): void {
     if (nuevaPagina >= 1 && nuevaPagina <= this.totalPages) {
       this.pageNumber = nuevaPagina;
@@ -101,13 +91,11 @@ export class WorkersPage implements OnInit {
     }
   }
 
-  // Captura el tecleo o cambio en los filtros y reinicia la paginación
   onFiltrosChanged(): void {
     this.pageNumber = 1;
     this.cargarListaTrabajadores();
   }
 
-  // 🎨 Generador de iniciales dinámicas para mantener la estética original
   getIniciales(nombre: string): string {
     if (!nombre) return 'U';
     const partes = nombre.trim().split(' ');
@@ -116,19 +104,18 @@ export class WorkersPage implements OnInit {
       : partes[0][0].toUpperCase();
   }
 
-  // Asigna dinámicamente las clases de color de fondo y texto correctas para los avatares
   getAvatarBgClass(roleName: string): string {
-    if (!roleName) return 'bg-secondary text-white';
+    if (!roleName) return 'bg-dark-slate text-white';
 
     const name = roleName.toLowerCase();
 
+    if (name.includes('turista')) return 'bg-turista text-white';
     if (name.includes('admin')) return 'bg-emerald text-white';
     if (name.includes('editor')) return 'bg-success text-white';
 
     return 'bg-dark-slate text-white';
   }
 
-  // Acciones de registro integrado
   manejarGuardado(nuevoTrabajador: any): void {
     this.authService.registerUser(nuevoTrabajador).subscribe({
       next: (response: Result<boolean>) => {
@@ -142,7 +129,6 @@ export class WorkersPage implements OnInit {
     });
   }
 
-  // Acciones de edición quirúrgica
   abrirEditar(trabajador: UserDetailsDto): void {
     this.trabajadorSeleccionado = { ...trabajador };
     this.mostrarEditarModal = true;
@@ -161,7 +147,6 @@ export class WorkersPage implements OnInit {
     });
   }
 
-  // 🔄 Alternar estado utilizando el endpoint de update del Backend
   alternarEstadoTrabajador(trabajador: UserDetailsDto): void {
     const nuevoEstadoId = trabajador.idAccountState === 1 ? 2 : 1;
 
@@ -185,13 +170,11 @@ export class WorkersPage implements OnInit {
     });
   }
 
-  // 🗑️ Inicializar modal de borrado físico
   abrirEliminar(trabajador: UserDetailsDto): void {
     this.trabajadorSeleccionado = { ...trabajador };
     this.mostrarEliminarModal = true;
   }
 
-  // 🛑 Ejecución definitiva: Forzamos la conversión a Number para evitar falsos nulos
   manejarEliminacion(idAccount: any): void {
     const idConvertido = Number(idAccount);
 
@@ -199,20 +182,20 @@ export class WorkersPage implements OnInit {
       next: (response: Result<boolean>) => {
         if (response.isSuccess) {
           this.mostrarEliminarModal = false;
-          this.cargarMetadatosDashboard(); // Refresca contadores
-          this.cargarListaTrabajadores();   // Refresca grilla
+          this.cargarMetadatosDashboard();
+          this.cargarListaTrabajadores();
         }
       },
       error: (err: unknown) => console.error('Error al procesar eliminación en API:', err)
     });
   }
 
-  // 🏷️ Retorna la clase CSS correspondiente según el rol de forma flexible
   getRoleBadgeClass(roleName: string): string {
     if (!roleName) return 'soporte';
 
     const name = roleName.toLowerCase();
 
+    if (name.includes('turista')) return 'turista';
     if (name.includes('admin')) return 'super-admin';
     if (name.includes('editor') || name.includes('contenido')) return 'editor';
     if (name.includes('soporte') || name.includes('técnico') || name.includes('tecnico')) return 'soporte';

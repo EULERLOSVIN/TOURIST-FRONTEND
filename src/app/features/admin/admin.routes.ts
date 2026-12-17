@@ -44,6 +44,29 @@ export const ADMIN_ROUTES: Routes = [
         loadComponent: () => import('./pages/configuration/configuration.page').then(m => m.ConfigurationPage)
       },
       {
+        path: 'itinerary',
+        loadComponent: () => import('./pages/itinerary/itinerary.page').then(m => m.ItineraryPage)
+      },
+      {
+        path: 'publicity',
+        loadComponent: () => import('./pages/publicity/publicity.page').then(m => m.PublicityPage)
+      },
+      {
+        path: 'publicity/new',
+        loadComponent: () =>
+          import('./pages/new-publicity/new-publicity.page').then(m => m.NewPublicityPage)
+      },
+      {
+        path: 'publicity/edit/:id',
+        loadComponent: () =>
+          import('./pages/edit-publicity/edit-publicity.page').then(m => m.EditPublicityPage)
+      },
+      {
+        path: 'publicity/detail/:id',
+        loadComponent: () =>
+          import('./pages/detail-publicity/detail-publicity.page').then(m => m.DetailPublicityPage)
+      },
+      {
         path: '',
         redirectTo: 'dashboard',
         pathMatch: 'full'

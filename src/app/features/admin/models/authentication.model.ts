@@ -8,10 +8,11 @@ export interface LoginResponseDto {
   isSuccess: boolean;
   message: string;
   token: string;
+  idAccount: number;
+  idRole: number;
   name: string;
   role: string;
 }
-
 // DTOs para la administración de trabajadores (CRUD)
 export interface RegisterRequestDto {
   dni: string;

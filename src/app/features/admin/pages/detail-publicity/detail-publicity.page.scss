@@ -1,0 +1,47 @@
+.detail-publicity-container {
+  background-color: #f8faf9;
+  min-height: 100%;
+}
+
+.text-dark-green {
+  color: #14452f;
+}
+
+.text-emerald {
+  color: #1b6b3a;
+}
+
+.bg-emerald-soft {
+  background-color: rgba(27, 107, 58, 0.12);
+}
+
+.btn-emerald {
+  background-color: #1b6b3a;
+  color: #fff;
+  border: none;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background-color: #14452f;
+    color: #fff;
+  }
+}
+
+.image-frame {
+  background-color: #0f172a;
+}
+
+.detail-image {
+  width: 100%;
+  height: 290px;
+  object-fit: cover;
+  display: block;
+}
+
+.no-image-box {
+  background-color: #f8fafc;
+}
+
+.shadow-xs {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}

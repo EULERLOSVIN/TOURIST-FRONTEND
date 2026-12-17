@@ -1,0 +1,256 @@
+<div class="admin-itinerary-container p-4">
+
+  <!-- Encabezado -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <span class="badge bg-emerald-soft text-emerald fw-semibold px-3 py-2 rounded-pill mb-2">
+        <i class="bi bi-compass-fill me-1"></i> Analítica de Itinerarios · TingoGo
+      </span>
+      <h2 class="fw-bold text-dark-green m-0">Atractivos en Itinerarios de Viaje</h2>
+      <p class="text-muted small m-0">Monitoreo de inclusión de atractivos turísticos, categorías y tarifas en viajes planificados.</p>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <button type="button" class="btn btn-outline-success rounded-pill px-3 py-2 fw-semibold"
+        (click)="cargarDatosReales()" [disabled]="isLoading">
+        <i class="bi bi-arrow-clockwise me-1" [class.spin-icon]="isLoading"></i> Actualizar
+      </button>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+    <button type="button" class="btn-close" (click)="errorMessage = ''" aria-label="Cerrar"></button>
+  </div>
+
+  <!-- Carga -->
+  <div *ngIf="isLoading" class="card border-0 shadow-sm rounded-4 p-5 bg-white text-center text-muted mb-4">
+    <div class="spinner-border text-success mx-auto mb-2" role="status"></div>
+    <span class="small">Cargando información de itinerarios y atractivos...</span>
+  </div>
+
+  <ng-container *ngIf="!isLoading">
+
+    <!-- KPIs Superiores -->
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+          <div class="d-flex align-items-center gap-3">
+            <div class="summary-icon bg-emerald-soft text-emerald rounded-3">
+              <i class="bi bi-bookmark-check-fill fs-5"></i>
+            </div>
+            <div>
+              <span class="text-muted small d-block">Inclusiones (2026)</span>
+              <h4 class="fw-bold text-dark m-0">{{ totalInclusions2026 }}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+          <div class="d-flex align-items-center gap-3">
+            <div class="summary-icon bg-info-subtle text-info rounded-3">
+              <i class="bi bi-geo-alt-fill fs-5"></i>
+            </div>
+            <div>
+              <span class="text-muted small d-block">Atractivos Incluidos</span>
+              <h4 class="fw-bold text-dark m-0">{{ activeDestinationsCount }} <span class="text-muted fs-6 fw-normal">/ {{ filteredPlaces.length }}</span></h4>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+          <div class="d-flex align-items-center gap-3">
+            <div class="summary-icon bg-success-subtle text-success rounded-3">
+              <i class="bi bi-ticket-perforated-fill fs-5"></i>
+            </div>
+            <div>
+              <span class="text-muted small d-block">Entrada Promedio</span>
+              <h4 class="fw-bold text-dark m-0">S/. {{ averageTicketPrice | number:'1.2-2' }}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+          <div class="d-flex align-items-center gap-3">
+            <div class="summary-icon bg-warning-subtle text-warning rounded-3">
+              <i class="bi bi-trophy-fill fs-5"></i>
+            </div>
+            <div class="min-w-0">
+              <span class="text-muted small d-block">Destino Destacado</span>
+              <h6 class="fw-bold text-dark m-0 text-truncate" [title]="topDestinationName">{{ topDestinationName }}</h6>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de Filtros -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white mb-4">
+      <div class="row g-3 align-items-center">
+        <div class="col-12 col-md-5">
+          <div class="search-box position-relative">
+            <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+            <input
+              type="text"
+              class="form-control ps-5 rounded-pill"
+              placeholder="Buscar atractivo, categoría o ubicación..."
+              [(ngModel)]="searchTerm"
+              (ngModelChange)="onFilterChange()">
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-4">
+          <select class="form-select rounded-pill" [(ngModel)]="selectedCategory" (ngModelChange)="onFilterChange()">
+            <option value="ALL">Todas las categorías</option>
+            <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+          </select>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-3">
+          <div class="btn-group w-100" role="group" aria-label="Filtro de inclusión">
+            <button type="button" class="btn btn-sm rounded-start-pill py-2 fw-semibold"
+              [ngClass]="inclusionFilter === 'all' ? 'btn-emerald' : 'btn-outline-secondary'"
+              (click)="inclusionFilter = 'all'; onFilterChange()">
+              Todos
+            </button>
+            <button type="button" class="btn btn-sm rounded-end-pill py-2 fw-semibold"
+              [ngClass]="inclusionFilter === 'included' ? 'btn-emerald' : 'btn-outline-secondary'"
+              (click)="inclusionFilter = 'included'; onFilterChange()">
+              Con viajes
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráficos ECharts: Barras Horizontales + Pastel por Categoría -->
+    <div class="row g-4 mb-4">
+      <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h5 class="fw-bold text-dark-green m-0">
+                <i class="bi bi-bar-chart-steps text-emerald me-2"></i>Top Atractivos en Itinerarios
+              </h5>
+              <small class="text-muted">Veces incluidos en planes de viaje</small>
+            </div>
+            <button *ngIf="searchTerm || selectedCategory !== 'ALL' || inclusionFilter !== 'all'"
+              type="button" class="btn btn-link btn-sm text-decoration-none text-emerald fw-semibold p-0"
+              (click)="resetFilters()">
+              <i class="bi bi-x-circle me-1"></i>Limpiar
+            </button>
+          </div>
+          <div #horizontalBarChart class="chart-box"></div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+          <div class="mb-3">
+            <h5 class="fw-bold text-dark-green m-0">
+              <i class="bi bi-pie-chart-fill text-emerald me-2"></i>Distribución por Categoría
+            </h5>
+            <small class="text-muted">Participación según categoría de lugar</small>
+          </div>
+          <div #categoryPieChart class="chart-box"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráfico ECharts de Barras: Tarifas de Entrada -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h5 class="fw-bold text-dark-green m-0">
+            <i class="bi bi-cash-coin text-emerald me-2"></i>Comparativa de Entrada Adulto (S/.)
+          </h5>
+          <small class="text-muted">Tarifa registrada por atractivo turístico</small>
+        </div>
+      </div>
+      <div #priceBarChart class="price-chart-box"></div>
+    </div>
+
+    <!-- Tabla Completa con Categoría, Ubicación, Horario, Entrada e Inclusiones -->
+    <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+      <div class="p-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h5 class="fw-bold text-dark-green m-0">Detalle de Atractivos en Itinerarios</h5>
+          <small class="text-muted">Mostrando {{ filteredPlaces.length }} {{ filteredPlaces.length === 1 ? 'atractivo' : 'atractivos' }}</small>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 analytics-table">
+          <thead>
+            <tr>
+              <th class="ps-4" style="width: 75px;">ID</th>
+              <th>Atractivo y Ubicación</th>
+              <th>Categoría</th>
+              <th class="text-center">Entrada Adulto</th>
+              <th *ngIf="has2025Data" class="text-center">Itinerarios 2025</th>
+              <th style="min-width: 220px;">Inclusiones (2026)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let place of filteredPlaces">
+              <td class="ps-4">
+                <span class="id-pill">#{{ place.id }}</span>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-3">
+                  <img [src]="place.imageUrl" [alt]="place.name"
+                    class="place-thumb rounded-3 border flex-shrink-0">
+                  <div class="min-w-0">
+                    <span class="fw-bold text-dark d-block text-truncate">{{ place.name }}</span>
+                    <small class="text-muted d-block text-truncate">
+                      <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ place.ubication }}
+                      <span *ngIf="place.businessHours" class="ms-2">
+                        <i class="bi bi-clock text-secondary me-1"></i>{{ place.businessHours }}
+                      </span>
+                    </small>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="category-pill">
+                  <i class="bi bi-tag-fill me-1"></i>{{ place.category }}
+                </span>
+              </td>
+              <td class="text-center">
+                <span class="price-pill">S/. {{ place.ticketPrice | number:'1.2-2' }}</span>
+              </td>
+              <td *ngIf="has2025Data" class="text-center fw-semibold text-secondary">
+                {{ place.addedIn2025 }}
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2.5">
+                  <div class="progress flex-grow-1 custom-progress">
+                    <div class="progress-bar bg-emerald rounded-pill"
+                      [style.width.%]="getPercentage(place.addedIn2026)"></div>
+                  </div>
+                  <span class="count-badge">{{ place.addedIn2026 }}</span>
+                </div>
+              </td>
+            </tr>
+
+            <tr *ngIf="filteredPlaces.length === 0">
+              <td [attr.colspan]="has2025Data ? 6 : 5" class="text-center py-5 text-muted">
+                <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+                No se encontraron atractivos con los filtros aplicados.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </ng-container>
+
+</div>

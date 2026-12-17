@@ -15,7 +15,7 @@ import {
 })
 export class TouristPlaceService {
     // Se conecta al controlador unificado de Places en tu backend
-    private readonly apiUrl = `${environment.apiUrl}/Places`; 
+    private readonly apiUrl = `${environment.apiUrl}/Places`;
 
     constructor(private readonly http: HttpClient) { }
 

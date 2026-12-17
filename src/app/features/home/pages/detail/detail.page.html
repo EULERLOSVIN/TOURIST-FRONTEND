@@ -1,15 +1,14 @@
 <div class="animate-fade-in" style="padding-top: 72px;">
   @if (destinoSeleccionado) {
   <section class="position-relative detail-hero d-flex align-items-end text-white pb-5">
-    <!-- 🚀 Sincronizado con galleryUrls -->
-    <img [src]="destinoSeleccionado.galleryUrls.length > 0 ? destinoSeleccionado.galleryUrls[0] : 'assets/img/placeholder.jpg'" 
-         [alt]="destinoSeleccionado.name" class="detail-hero-img">
+    <img [src]="destinoSeleccionado.galleryUrls.length > 0 ? destinoSeleccionado.galleryUrls[0] : 'assets/img/placeholder.jpg'"
+      [alt]="destinoSeleccionado.name" class="detail-hero-img">
     <div class="detail-overlay"></div>
 
     <div class="container position-relative z-1">
       <div class="row">
         <div class="col-12">
-          <button (click)="regresar()" class="btn btn-light rounded-pill px-4 mb-4 shadow-sm fw-medium">
+          <button type="button" (click)="regresar()" class="btn btn-light rounded-pill px-4 mb-4 shadow-sm fw-medium">
             <i class="bi bi-arrow-left me-2"></i> Regresar
           </button>
 
@@ -17,7 +16,8 @@
             <span class="badge d-inline-block px-3 py-2 rounded-pill fs-6 bg-success">
               {{ destinoSeleccionado.categoryName }}
             </span>
-            <button (click)="irAResenas(seccionResenas)" class="btn btn-link text-white text-decoration-none p-0 small">
+            <button type="button" (click)="irAResenas(seccionResenas)"
+              class="btn btn-link text-white text-decoration-none p-0 small">
               <i class="bi bi-chat-left-text-fill text-warning me-1"></i> Ver Reseñas
             </button>
           </div>
@@ -69,6 +69,83 @@
             }
           </div>
           }
+
+          <!-- ========================================================================== -->
+          <!-- 🏪 SECCIÓN DINÁMICA: NEGOCIOS VINCULADOS A ESTE ATRACTIVO                 -->
+          <!-- ========================================================================== -->
+          <div class="card border-0 shadow-sm rounded-4 p-4 bg-light-subtle mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div>
+                <span class="badge bg-warning text-dark fw-bold px-2.5 py-1 mb-1 rounded-pill">
+                  <i class="bi bi-shop me-1"></i> Comercios y Servicios
+                </span>
+                <h4 class="fw-bold text-dark-green m-0">Negocios Cercanos a este Destino</h4>
+              </div>
+              <span class="text-muted small d-none d-md-block">Aliados TingoGo</span>
+            </div>
+            <p class="text-muted small mb-4">
+              Encuentra comercios y servicios recomendados cerca de {{ destinoSeleccionado.name }}.
+            </p>
+
+            @if (cargandoNegocios) {
+            <div class="text-center py-4 text-muted">
+              <div class="spinner-border spinner-border-sm text-success me-2" role="status"></div>
+              Cargando comercios cercanos...
+            </div>
+            } @else if (negociosCercanos.length > 0) {
+            <div class="row g-3">
+              @for (negocio of negociosCercanos; track negocio.id) {
+              <div class="col-12 col-md-6 col-lg-4">
+                <div
+                  class="card border-0 shadow-xs rounded-4 h-100 bg-white p-3 d-flex flex-column justify-content-between hover-card">
+                  <div>
+                    <div class="position-relative mb-2">
+                      <img [src]="negocio.imageUrl" class="rounded-3 w-100 object-fit-cover" style="height: 135px;"
+                        [alt]="negocio.name">
+                      <span class="badge bg-emerald-tag position-absolute top-0 start-0 m-2">{{ negocio.category }}</span>
+                    </div>
+
+                    <h6 class="fw-bold text-dark mb-1 text-truncate" [title]="negocio.name">{{ negocio.name }}</h6>
+                    <p class="text-success small fw-semibold mb-1 text-truncate" [title]="negocio.locationText">
+                      <i class="bi bi-geo-alt-fill me-1"></i> {{ negocio.locationText }}
+                    </p>
+                    <p class="text-muted small mb-2" style="font-size: 0.82rem; line-height: 1.35;">
+                      {{ negocio.shortDescription }}
+                    </p>
+                  </div>
+
+                  <div class="pt-2 border-top d-flex align-items-center justify-content-between gap-2 mt-2">
+                    @if (negocio.linkGoogleMaps) {
+                    <a [href]="negocio.linkGoogleMaps" target="_blank" rel="noopener noreferrer"
+                      class="btn btn-outline-secondary btn-sm rounded-pill px-2.5 fw-semibold" title="Ver en Google Maps">
+                      <i class="bi bi-map"></i>
+                    </a>
+                    }
+                    <button type="button" class="btn btn-success btn-sm rounded-pill px-3 fw-semibold ms-auto"
+                      (click)="contactarSponsor(negocio.whatsappNumber, negocio.name)">
+                      <i class="bi bi-whatsapp me-1"></i> Chat
+                    </button>
+                  </div>
+                </div>
+              </div>
+              }
+            </div>
+            } @else {
+            <div class="text-center py-4 bg-white rounded-3 border border-dashed text-muted small">
+              <i class="bi bi-shop fs-4 d-block mb-1"></i>
+              Aún no hay comercios patrocinados vinculados directamente a este atractivo.
+            </div>
+            }
+
+            <!-- Gancho Comercial General -->
+            <div class="mt-4 pt-3 border-top text-center">
+              <span class="small text-muted me-2">¿Tienes un negocio cerca de {{ destinoSeleccionado.name }}?</span>
+              <a href="https://wa.me/51987654321?text=Hola,%20tengo%20un%20negocio%20cerca%20de%20un%20atractivo%20y%20deseo%20anunciarme%20en%20TingoGo"
+                target="_blank" rel="noopener noreferrer" class="text-success fw-semibold small text-decoration-none">
+                Anúnciate aquí <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
+          </div>
         </div>
 
         <div class="col-12 col-lg-4">
@@ -99,8 +176,9 @@
               <label class="text-muted small d-block fw-bold"><i class="bi bi-shield-check me-1"></i> Estado del Destino:</label>
               <span class="badge bg-success">Abierto al Público</span>
             </div>
-            
-          <a [href]="destinoSeleccionado.linkGoogleMaps" target="_blank" class="btn btn-dark-green w-100 rounded-pill py-3 fw-bold text-center text-white text-decoration-none">
+
+            <a [href]="destinoSeleccionado.linkGoogleMaps" target="_blank" rel="noopener noreferrer"
+              class="btn btn-dark-green w-100 rounded-pill py-3 fw-bold text-center text-white text-decoration-none">
               <i class="bi bi-box-arrow-up-right me-1"></i> Ver ruta en Google Maps
             </a>
           </div>
@@ -121,7 +199,7 @@
               <strong class="text-dark">{{ resena.nameUser }}</strong>
               <span class="text-warning">
                 @for (star of [].constructor(resena.qualification); track $index) {
-                  <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
                 }
               </span>
             </div>
@@ -142,37 +220,37 @@
 
             <div class="mb-3">
               <label class="form-label small fw-bold text-secondary">Tu Nombre (Opcional)</label>
-              <input type="text" class="form-control rounded-3 py-2.5 shadow-none custom-input" 
-                     placeholder="Ej: Euler Martínez" [(ngModel)]="nuevoComentario.nameUser">
+              <input type="text" class="form-control rounded-3 py-2.5 shadow-none custom-input"
+                placeholder="Ej: Euler Martínez" [(ngModel)]="nuevoComentario.nameUser">
             </div>
 
             <div class="mb-3">
               <label class="form-label small fw-bold text-secondary d-block mb-1">Calificación del Destino</label>
               <div class="star-rating-selector fs-3 text-muted">
                 @for (estrella of [1,2,3,4,5]; track estrella) {
-                  <i class="bi style-pointer px-0.5 transition-all" 
-                     [ngClass]="nuevoComentario.qualification >= estrella ? 'bi-star-fill text-warning' : 'bi-star'"
-                     (click)="setCalificacion(estrella)"></i>
+                <i class="bi style-pointer px-0.5 transition-all"
+                  [ngClass]="nuevoComentario.qualification >= estrella ? 'bi-star-fill text-warning' : 'bi-star'"
+                  (click)="setCalificacion(estrella)"></i>
                 }
               </div>
             </div>
 
             <div class="mb-4">
               <label class="form-label small fw-bold text-secondary">Tu Comentario u Opinión</label>
-              <!-- 🚀 CORREGIDO: Cambiado de nuevoComentario.commentText a nuevoComentario.comment -->
-              <textarea class="form-control rounded-4 p-3 shadow-none custom-input" rows="4" 
-                        placeholder="Cuéntanos sobre el paisaje, la ruta o la comida local..."
-                        [(ngModel)]="nuevoComentario.comment"></textarea>
+              <textarea class="form-control rounded-4 p-3 shadow-none custom-input" rows="4"
+                placeholder="Cuéntanos sobre el paisaje, la ruta o la comida local..."
+                [(ngModel)]="nuevoComentario.comment"></textarea>
             </div>
 
-            <button class="btn btn-dark-green w-100 rounded-pill py-3 fw-bold d-flex align-items-center justify-content-center gap-2"
-                    [disabled]="enviandoComentario" (click)="enviarOpinion()">
+            <button type="button"
+              class="btn btn-dark-green w-100 rounded-pill py-3 fw-bold d-flex align-items-center justify-content-center gap-2"
+              [disabled]="enviandoComentario" (click)="enviarOpinion()">
               @if (enviandoComentario) {
-                <div class="spinner-border spinner-border-sm text-light" role="status"></div>
-                <span>Publicando...</span>
+              <div class="spinner-border spinner-border-sm text-light" role="status"></div>
+              <span>Publicando...</span>
               } @else {
-                <i class="bi bi-send-fill"></i>
-                <span>Enviar Comentario</span>
+              <i class="bi bi-send-fill"></i>
+              <span>Enviar Comentario</span>
               }
             </button>
           </div>
@@ -185,7 +263,7 @@
   } @else {
   <div class="container text-center py-5">
     <h2 class="text-muted">No se seleccionó ningún destino.</h2>
-    <button (click)="regresar()" class="btn btn-dark-green rounded-pill px-4 mt-3">Volver al inicio</button>
+    <button type="button" (click)="regresar()" class="btn btn-dark-green rounded-pill px-4 mt-3">Volver al inicio</button>
   </div>
   }
 </div>
