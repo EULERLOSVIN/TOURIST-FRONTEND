@@ -9,7 +9,7 @@
     </div>
 
     <!-- 🔄 IMAGEN DE FONDO DINÁMICA DESDE SQL SERVER -->
-    <img [src]="loginBgUrl" alt="Fondo Tingo María" class="login-bg-image">
+    <img [src]="loginBgUrl" (error)="loginBgUrl = 'assets/img/placeholder.jpg'" alt="Fondo Tingo María" class="login-bg-image">
 
     <div class="login-overlay"></div>
 

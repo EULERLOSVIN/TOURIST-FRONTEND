@@ -229,3 +229,69 @@
 .text-emerald {
   color: #059669;
 }
+
+/* ==========================================================================
+6. LOADER CENTRAL CON FONDO SÓLIDO (HOME PÚBLICO)
+   ========================================================================== */
+.center-loader-backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 260px;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8faf9;
+}
+
+.home-loader-backdrop {
+  left: 0;
+}
+
+.center-loader-logo {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 12px 32px rgba(20, 69, 47, 0.18);
+}
+
+.loader-orbit {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  border-top-color: #1b6b3a;
+  border-right-color: #06d6a0;
+  animation: spin 0.8s linear infinite;
+}
+
+.loader-brand-icon {
+  font-size: 2.1rem;
+  color: #1b6b3a;
+  animation: tingo-pulse 1.3s ease-in-out infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tingo-pulse {
+  0%,
+  100% {
+    transform: scale(0.92);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}

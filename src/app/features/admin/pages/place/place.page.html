@@ -1,5 +1,15 @@
 <div class="places-container">
 
+    <!-- 🔄 LOADER CENTRAL CON FONDO SÓLIDO -->
+    @if (cargando) {
+    <div class="center-loader-backdrop" role="status" aria-live="polite" aria-busy="true">
+        <div class="center-loader-logo">
+            <span class="loader-orbit"></span>
+            <i class="bi bi-compass-fill loader-brand-icon"></i>
+        </div>
+    </div>
+    }
+
     <div class="dashboard-header mb-4">
         <div class="header-info">
             <h1 class="fw-extrabold text-dark-green tracking-tight mb-1">Lugares Turísticos</h1>
@@ -7,10 +17,12 @@
                 turísticos de Tingo María.</p>
         </div>
 
+        @if (permissions.can('edit_places')) {
         <button routerLink="/admin/place/new-place"
             class="btn btn-emerald-action rounded-pill px-4 py-2.5 fw-bold shadow-sm d-flex align-items-center gap-2">
             <i class="bi bi-plus-circle-fill fs-5"></i> Agregar Nuevo Lugar
         </button>
+        }
     </div>
 
     <!-- 🔍 Barra de Filtros Reactiva Optimizada -->
@@ -42,18 +54,11 @@
 
     <!-- 🗺️ Grilla de Atractivos Turísticos -->
     <div class="places-grid">
-        @if (cargando) {
-        <!-- Spinner estético mientras responde forkJoin -->
-        <div class="w-100 text-center p-5 text-muted">
-            <div class="spinner-border text-success mb-2" role="status"></div>
-            <span class="d-block small">Cargando destinos desde SQL Server...</span>
-        </div>
-        } @else {
         @for (lugar of lugares; track lugar.idPlace) {
         <div class="place-card bg-white border rounded-4 overflow-hidden shadow-sm d-flex flex-column">
             <div class="position-relative card-image-wrapper">
                 <img [src]="lugar.galleryUrls.length > 0 ? lugar.galleryUrls[0] : 'assets/img/placeholder.jpg'"
-                    [alt]="lugar.name" class="place-thumb">
+                    [alt]="lugar.name" class="place-thumb" loading="lazy" decoding="async">
                 <span class="badge position-absolute top-3 start-3 category-tag">{{ lugar.categoryName }}</span>
                 <span class="badge position-absolute top-3 end-3 status-tag"
                     [ngClass]="lugar.destinationState === 'Abierto al Público' ? 'publicado' : 'borrador'">
@@ -73,24 +78,28 @@
                     </div>
 
                     <div class="card-buttons d-flex gap-1">
-                        <!-- 🚀 NUEVO BOTÓN: Ver Detalle del Atractivo -->
                         <a [routerLink]="['/admin/place/detail', lugar.idPlace]" class="btn btn-icon-place text-primary"
                             title="Ver detalles completos">
                             <i class="bi bi-eye"></i>
                         </a>
+                        @if (permissions.can('edit_places')) {
                         <a [routerLink]="['/admin/place/edit', lugar.idPlace]" class="btn btn-icon-place"
                             title="Editar lugar">
                             <i class="bi bi-pencil-square"></i>
                         </a>
+                        }
+                        @if (permissions.can('delete_places')) {
                         <button (click)="abrirModalEliminar(lugar)" class="btn btn-icon-place text-danger"
                             title="Eliminar permanentemente">
                             <i class="bi bi-trash3"></i>
                         </button>
+                        }
                     </div>
                 </div>
             </div>
         </div>
         } @empty {
+        @if (!cargando) {
         <div class="w-100 text-center p-5 text-muted">
             <i class="bi bi-exclamation-circle fs-2 d-block mb-2"></i>
             No se encontraron atractivos turísticos con los filtros seleccionados.
@@ -116,7 +125,7 @@
 
 </div>
 
-@if (mostrarModalEliminar) {
+@if (mostrarModalEliminar && permissions.can('delete_places')) {
 <app-delete-modal [placeName]="lugarSeleccionado?.name ?? ''" (onConfirm)="ejecutarEliminacion()"
     (onCancel)="cerrarModal()">
 </app-delete-modal>

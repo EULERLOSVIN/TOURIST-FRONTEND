@@ -1,5 +1,15 @@
 <div class="admin-publicity-container p-4">
 
+  <!-- 🔄 LOADER CENTRAL CON FONDO SÓLIDO -->
+  @if (isLoading && businesses.length === 0) {
+    <div class="center-loader-backdrop" role="status" aria-live="polite" aria-busy="true">
+      <div class="center-loader-logo">
+        <span class="loader-orbit"></span>
+        <i class="bi bi-compass-fill loader-brand-icon"></i>
+      </div>
+    </div>
+  }
+
   <!-- Alertas de retroalimentación -->
   <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm mb-3"
     role="alert">
@@ -158,11 +168,6 @@
         <input type="text" class="form-control ps-5 rounded-pill" placeholder="Buscar comercio o dueño..."
           [ngModel]="searchTerm" (ngModelChange)="onSearchChange($event)">
       </div>
-    </div>
-
-    <div *ngIf="isLoading && businesses.length === 0" class="text-center py-5 text-muted">
-      <div class="spinner-border spinner-border-sm text-emerald me-2" role="status"></div>
-      Cargando negocios patrocinados...
     </div>
 
     <div class="table-responsive position-relative">

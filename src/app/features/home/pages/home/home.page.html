@@ -1,3 +1,13 @@
+<!-- 🔄 LOADER CENTRAL CON FONDO SÓLIDO (vista pública sin sidebar, por eso va a left: 0) -->
+@if (cargando) {
+  <div class="center-loader-backdrop home-loader-backdrop" role="status" aria-live="polite" aria-busy="true">
+    <div class="center-loader-logo">
+      <span class="loader-orbit"></span>
+      <i class="bi bi-compass-fill loader-brand-icon"></i>
+    </div>
+  </div>
+}
+
 <section class="position-relative min-vh-100 overflow-hidden d-flex align-items-center hero-container">
 
   <!-- 🔄 Imagen de Fondo Dinámica subida desde la Configuración Admin -->
@@ -145,12 +155,6 @@
 
     <!-- 🗺️ Grilla de Atractivos -->
     <div class="row g-4">
-      @if (cargando) {
-      <div class="w-100 text-center p-5 text-muted">
-        <div class="spinner-border text-success mb-2" role="status"></div>
-        <span class="d-block small">Explorando destinos en Tingo María...</span>
-      </div>
-      } @else {
       @for (destino of destinos; track destino.idPlace) {
       <div class="col-12 col-md-6 col-lg-4">
 
@@ -179,6 +183,7 @@
         </div>
       </div>
       } @empty {
+      @if (!cargando) {
       <div class="w-100 text-center p-5 text-muted">
         <i class="bi bi-exclamation-triangle fs-2 d-block mb-2"></i>
         No se encontraron atractivos públicos con los criterios ingresados.

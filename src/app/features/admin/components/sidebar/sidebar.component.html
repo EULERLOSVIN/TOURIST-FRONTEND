@@ -8,57 +8,71 @@
   <hr class="my-2 border-white opacity-10">
 
   <ul class="nav nav-pills flex-column mb-auto gap-1 mt-2">
-    <li class="nav-item">
-      <a routerLink="/admin/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
-        class="nav-link">
-        <i class="bi bi-speedometer2 me-3 fs-5"></i>
-        <span class="fw-medium">Dashboard</span>
-      </a>
-    </li>
+    @if (permissions.can('view_dashboard')) {
+      <li class="nav-item">
+        <a routerLink="/admin/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+          class="nav-link">
+          <i class="bi bi-speedometer2 me-3 fs-5"></i>
+          <span class="fw-medium">Dashboard</span>
+        </a>
+      </li>
+    }
 
-    <li>
-      <a routerLink="/admin/workers" routerLinkActive="active" class="nav-link">
-        <i class="bi bi-people me-3 fs-5"></i>
-        <span class="fw-medium">Trabajadores</span>
-      </a>
-    </li>
+    @if (permissions.can('manage_workers')) {
+      <li>
+        <a routerLink="/admin/workers" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-people me-3 fs-5"></i>
+          <span class="fw-medium">Trabajadores</span>
+        </a>
+      </li>
+    }
 
-    <li>
-      <a routerLink="/admin/place" routerLinkActive="active" class="nav-link">
-        <i class="bi bi-image me-3 fs-5"></i>
-        <span class="fw-medium">Lugares</span>
-      </a>
-    </li>
+    @if (permissions.can('view_places')) {
+      <li>
+        <a routerLink="/admin/place" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-image me-3 fs-5"></i>
+          <span class="fw-medium">Lugares</span>
+        </a>
+      </li>
+    }
 
-    <li>
-      <a routerLink="/admin/reviews" routerLinkActive="active" class="nav-link">
-        <i class="bi bi-chat-square-heart me-3 fs-5"></i>
-        <span class="fw-medium">Gestión de Reseñas</span>
-      </a>
-    </li>
+    @if (permissions.can('moderate_reviews')) {
+      <li>
+        <a routerLink="/admin/reviews" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-chat-square-heart me-3 fs-5"></i>
+          <span class="fw-medium">Gestión de Reseñas</span>
+        </a>
+      </li>
+    }
 
-    <!-- 🗓️ NUEVO: Gestión de Itinerarios Globales -->
-    <li>
-      <a routerLink="/admin/itinerary" routerLinkActive="active" class="nav-link">
-        <i class="bi bi-calendar3-range me-3 fs-5"></i>
-        <span class="fw-medium">Itinerarios</span>
-      </a>
-    </li>
+    @if (permissions.can('view_itineraries')) {
+      <!-- 🗓️ Gestión de Itinerarios Globales -->
+      <li>
+        <a routerLink="/admin/itinerary" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-calendar3-range me-3 fs-5"></i>
+          <span class="fw-medium">Itinerarios</span>
+        </a>
+      </li>
+    }
 
-    <!-- 📢 NUEVO: Gestión de Directorio Patrocinado / Publicidad -->
-    <li>
-      <a routerLink="/admin/publicity" routerLinkActive="active" class="nav-link">
-        <i class="bi bi-shop-window me-3 fs-5"></i>
-        <span class="fw-medium">Publicidad y Negocios</span>
-      </a>
-    </li>
+    @if (permissions.can('view_publicity')) {
+      <!-- 📢 Gestión de Directorio Patrocinado / Publicidad -->
+      <li>
+        <a routerLink="/admin/publicity" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-shop-window me-3 fs-5"></i>
+          <span class="fw-medium">Publicidad y Negocios</span>
+        </a>
+      </li>
+    }
 
-    <li>
-      <a routerLink="/admin/configuration" routerLinkActive="active" class="nav-link">
-        <i class="bi bi-gear me-3 fs-5"></i>
-        <span class="fw-medium">Configuración</span>
-      </a>
-    </li>
+    @if (permissions.can('manage_config')) {
+      <li>
+        <a routerLink="/admin/configuration" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-gear me-3 fs-5"></i>
+          <span class="fw-medium">Configuración</span>
+        </a>
+      </li>
+    }
   </ul>
 
   <hr class="my-2 border-white opacity-10">
@@ -67,11 +81,11 @@
     <div class="d-flex align-items-center gap-3 px-2 mb-2">
       <div
         class="admin-avatar bg-glass-avatar text-white fw-bold rounded-circle d-flex align-items-center justify-content-center shadow-sm">
-        A
+        {{ avatarLetter }}
       </div>
       <div class="admin-info overflow-hidden">
-        <h6 class="m-0 fw-bold text-white text-truncate">Administrador</h6>
-        <span class="text-white-50 small text-truncate d-block">admin&#64;tingogo.com</span>
+        <h6 class="m-0 fw-bold text-white text-truncate" [title]="displayName">{{ displayName }}</h6>
+        <span class="text-white-50 small text-truncate d-block" [title]="roleLabel">{{ roleLabel }}</span>
       </div>
     </div>
 

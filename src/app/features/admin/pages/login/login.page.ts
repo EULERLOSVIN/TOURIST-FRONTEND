@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthenticationService } from '../../services/authentication.service';
-import { ConfigurationService } from '../../services/configuration.service'; // 🚀 Inyectamos el servicio de configuración
+import { ConfigurationService } from '../../services/configuration.service';
 
 @Component({
   selector: 'app-login',
@@ -16,14 +16,14 @@ export class LoginPage implements OnInit {
   loginForm!: FormGroup;
   errorMessage: string = '';
   isLoading: boolean = false;
-  
-  // 🚀 URL dinámica del fondo de pantalla (con fallback a la ruta estática por defecto)
+
+  // URL dinámica del fondo de pantalla (con fallback a la ruta estática por defecto)
   loginBgUrl: string = 'img/portada2.jpg';
 
   constructor(
     private readonly fb: FormBuilder,
     private readonly authService: AuthenticationService,
-    private readonly configService: ConfigurationService, // 👈 Inyección de dependencias
+    private readonly configService: ConfigurationService,
     private readonly router: Router,
     private readonly cdr: ChangeDetectorRef
   ) {}
@@ -34,13 +34,9 @@ export class LoginPage implements OnInit {
       password: ['', [Validators.required, Validators.minLength(6)]]
     });
 
-    // Cargar la imagen de fondo guardada en la BD desde la API
     this.cargarFondoLogin();
   }
 
-  /**
-   * Obtiene la URL guardada en SQL Server para el fondo de pantalla del Login
-   */
   private cargarFondoLogin(): void {
     this.configService.getSystemConfig().subscribe({
       next: (res) => {
@@ -62,7 +58,7 @@ export class LoginPage implements OnInit {
     }
 
     this.isLoading = true;
-    this.errorMessage = ''; 
+    this.errorMessage = '';
 
     const credentials = {
       email: this.loginForm.value.email,
@@ -71,23 +67,45 @@ export class LoginPage implements OnInit {
 
     this.authService.login(credentials).subscribe({
       next: (response) => {
-        if (response.isSuccess) {
-          localStorage.setItem('token', response.value.token);
-          localStorage.setItem('userName', response.value.name);
-          localStorage.setItem('userRole', response.value.role);
+        if (response.isSuccess && response.value) {
+          const payload = response.value as unknown as Record<string, unknown>;
+          const roleValue = String(
+            payload['roleName'] ?? payload['role'] ?? localStorage.getItem('userRole') ?? ''
+          );
+          const nameValue = String(
+            payload['fullName'] ?? payload['name'] ?? payload['userName'] ?? ''
+          );
+
+          // 1. Guarda la sesión completa para PermissionService / Sidebar / roleGuard
+          this.authService.saveSession({
+            ...response.value,
+            roleName: roleValue,
+            fullName: nameValue
+          } as typeof response.value);
+
+          // 2. Mantén compatibilidad con claves sueltas si otros módulos las leen
+          if (response.value.token) {
+            localStorage.setItem('token', response.value.token);
+          }
+          if (nameValue) {
+            localStorage.setItem('userName', nameValue);
+          }
+          if (roleValue) {
+            localStorage.setItem('userRole', roleValue);
+          }
 
           this.router.navigate(['/admin/dashboard']);
         } else {
-          this.errorMessage = response.errorMessage;
+          this.errorMessage = response.errorMessage || 'No se pudo iniciar sesión.';
         }
-        
+
         this.isLoading = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
         console.log('Error del servidor:', err.error);
         this.errorMessage = err.error?.errorMessage || 'Correo o contraseña incorrectos';
-        
+
         this.isLoading = false;
         this.cdr.detectChanges();
       }

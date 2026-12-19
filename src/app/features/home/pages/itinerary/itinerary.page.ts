@@ -425,33 +425,28 @@ export class ItineraryPage implements OnInit, OnDestroy {
     });
   }
 
-  eliminarDia(dayNumber: number, event: Event): void {
+ eliminarDia(dayNumber: number, event: Event): void {
     event.stopPropagation();
     if (!this.itinerary) return;
 
     if (this.itinerary.days.length <= 1) {
-      alert('Tu itinerario debe tener al menos un día.');
       return;
     }
 
     const targetDay = this.itinerary.days.find(d => d.dayNumber === dayNumber);
     if (!targetDay?.idItineraryDay) return;
 
-    if (confirm(`¿Estás seguro de eliminar el Día ${dayNumber} completo?`)) {
-      this.itineraryService.deleteDay(targetDay.idItineraryDay, this.idAccount).subscribe({
-        next: (res) => {
-          if (res.isSuccess) {
-            this.itinerary!.days = this.itinerary!.days.filter(d => d.dayNumber !== dayNumber);
-            this.itinerary!.days.forEach((d, idx) => { d.dayNumber = idx + 1; });
-            this.activeDayNumber = this.itinerary!.days[0].dayNumber;
-          } else {
-            alert(res.errorMessage || 'No se pudo eliminar el día.');
-          }
-          this.cdr.detectChanges();
-        },
-        error: (err) => console.error('Error al eliminar día:', err)
-      });
-    }
+    this.itineraryService.deleteDay(targetDay.idItineraryDay, this.idAccount).subscribe({
+      next: (res) => {
+        if (res.isSuccess) {
+          this.itinerary!.days = this.itinerary!.days.filter(d => d.dayNumber !== dayNumber);
+          this.itinerary!.days.forEach((d, idx) => { d.dayNumber = idx + 1; });
+          this.activeDayNumber = this.itinerary!.days[0].dayNumber;
+        }
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error('Error al eliminar día:', err)
+    });
   }
 
   eliminarItem(item: ItineraryItemDto): void {

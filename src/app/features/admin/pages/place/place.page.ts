@@ -1,12 +1,13 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core'; // 👈 Inyectamos ChangeDetectorRef
-import { CommonModule } from "@angular/common";
-import { RouterLink } from "@angular/router";
-import { FormsModule } from "@angular/forms"; 
-import { forkJoin, Subject } from 'rxjs';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators'; 
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { PlaceService } from '../../services/place.service';
-import { DeleteModalComponent } from "../../components/delete-modal/delete-modal.component";
+import { DeleteModalComponent } from '../../components/delete-modal/delete-modal.component';
 import { PlaceDetailsDto, CategoryLookupDto, PlaceFilterRequestDto } from '../../models/place.model';
+import { PermissionService } from '../../../../core/services/permission.service';
 
 @Component({
   selector: 'app-place.page',
@@ -15,7 +16,9 @@ import { PlaceDetailsDto, CategoryLookupDto, PlaceFilterRequestDto } from '../..
   templateUrl: './place.page.html',
   styleUrl: './place.page.scss',
 })
-export class PlacePage implements OnInit, OnDestroy { 
+export class PlacePage implements OnInit, OnDestroy {
+  readonly permissions = inject(PermissionService);
+
   lugares: PlaceDetailsDto[] = [];
   categorias: CategoryLookupDto[] = [];
 
@@ -29,35 +32,36 @@ export class PlacePage implements OnInit, OnDestroy {
     idCategoryOfPlace: 0,
     destinationState: '',
     pageNumber: 1,
-    pageSize: 6 
+    pageSize: 6
   };
 
   totalItems: number = 0;
   totalPages: number = 0;
-  
-  // Variable de control para el estado visual de carga inicial
   cargando: boolean = true;
 
   mostrarModalEliminar: boolean = false;
   lugarSeleccionado: PlaceDetailsDto | null = null;
 
   private readonly buscadorSubject = new Subject<string>();
+  private buscadorSub?: Subscription;
+  private categoriasSub?: Subscription;
+  private lugaresSub?: Subscription;
+  private deleteSub?: Subscription;
 
-  // 👈 Agregamos cdr al constructor
   constructor(
     private readonly placeService: PlaceService,
     private readonly cdr: ChangeDetectorRef
-  ) { }
+  ) {}
 
   ngOnInit(): void {
-    this.cargarDatosIniciales();
     this.inicializarBuscadorReactivo();
+    this.cargarDatosIniciales();
   }
 
   private inicializarBuscadorReactivo(): void {
-    this.buscadorSubject.pipe(
-      debounceTime(350),          
-      distinctUntilChanged()      
+    this.buscadorSub = this.buscadorSubject.pipe(
+      debounceTime(350),
+      distinctUntilChanged()
     ).subscribe(() => {
       this.aplicarFiltros(true);
     });
@@ -69,20 +73,33 @@ export class PlacePage implements OnInit, OnDestroy {
 
   cargarDatosIniciales(): void {
     this.cargando = true;
-    forkJoin({
-      categoriasRes: this.placeService.getPlacesCategories(),
-      lugaresRes: this.placeService.getPagedPlaces(this.filtros)
-    }).subscribe({
+
+    // 1. Categorías en paralelo (no bloquean las tarjetas)
+    this.categoriasSub?.unsubscribe();
+    this.categoriasSub = this.placeService.getPlacesCategories().subscribe({
       next: (res) => {
-        if (res.categoriasRes.isSuccess) {
-          this.categorias = res.categoriasRes.value;
+        if (res?.isSuccess) {
+          this.categorias = res.value;
+          this.cdr.detectChanges();
         }
-        this.procesarRespuestaLugares(res.lugaresRes);
+      },
+      error: (err) => console.error('Error al cargar categorías:', err)
+    });
+
+    // 2. Lugares primero para pintar la grilla cuanto antes
+    this.obtenerLugares();
+  }
+
+  private obtenerLugares(): void {
+    this.lugaresSub?.unsubscribe();
+    this.lugaresSub = this.placeService.getPagedPlaces(this.filtros).subscribe({
+      next: (res) => {
+        this.procesarRespuestaLugares(res);
         this.cargando = false;
-        this.cdr.detectChanges(); // 🚀 Fuerza el pintado inmediato de los combos y las tarjetas iniciales
+        this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al inicializar la página de atractivos:', err);
+        console.error('Error al cargar atractivos turísticos:', err);
         this.cargando = false;
         this.cdr.detectChanges();
       }
@@ -93,14 +110,7 @@ export class PlacePage implements OnInit, OnDestroy {
     if (reiniciarPagina) {
       this.filtros.pageNumber = 1;
     }
-
-    this.placeService.getPagedPlaces(this.filtros).subscribe({
-      next: (res) => {
-        this.procesarRespuestaLugares(res);
-        this.cdr.detectChanges(); // 🚀 Fuerza el pintado al filtrar
-      },
-      error: (err) => console.error('Error al filtrar atractivos turísticos:', err)
-    });
+    this.obtenerLugares();
   }
 
   private typeofEstado(estado: string): string {
@@ -108,7 +118,7 @@ export class PlacePage implements OnInit, OnDestroy {
   }
 
   private procesarRespuestaLugares(res: any): void {
-    if (res.isSuccess && res.value) {
+    if (res?.isSuccess && res.value) {
       this.lugares = res.value.items;
       this.totalItems = res.value.totalItems;
       this.totalPages = res.value.totalPages;
@@ -116,18 +126,25 @@ export class PlacePage implements OnInit, OnDestroy {
   }
 
   abrirModalEliminar(lugar: PlaceDetailsDto): void {
+    if (!this.permissions.can('delete_places')) return;
     this.lugarSeleccionado = lugar;
     this.mostrarModalEliminar = true;
   }
 
   ejecutarEliminacion(): void {
+    if (!this.permissions.can('delete_places')) {
+      this.cerrarModal();
+      return;
+    }
+
     if (this.lugarSeleccionado) {
-      this.placeService.deletePlace(this.lugarSeleccionado.idPlace).subscribe({
+      this.deleteSub?.unsubscribe();
+      this.deleteSub = this.placeService.deletePlace(this.lugarSeleccionado.idPlace).subscribe({
         next: (res) => {
-          if (res.isSuccess) {
-            this.aplicarFiltros(); 
+          if (res?.isSuccess) {
+            this.aplicarFiltros();
           } else {
-            alert(`No se pudo eliminar: ${res.errorMessage}`);
+            alert(`No se pudo eliminar: ${res?.errorMessage ?? 'Error desconocido'}`);
           }
           this.cerrarModal();
         },
@@ -153,6 +170,10 @@ export class PlacePage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.buscadorSub?.unsubscribe();
+    this.categoriasSub?.unsubscribe();
+    this.lugaresSub?.unsubscribe();
+    this.deleteSub?.unsubscribe();
     this.buscadorSubject.complete();
   }
 }

@@ -339,7 +339,7 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
               const modal = bootstrap.Modal.getInstance(modalElement);
               modal?.hide();
             }
-            alert(`¡"${nombreDestino}" agregado con éxito al Día ${day.dayNumber} de tu itinerario!`);
+            
           } else {
             alert(res.errorMessage || 'No se pudo agregar el destino al itinerario.');
           }

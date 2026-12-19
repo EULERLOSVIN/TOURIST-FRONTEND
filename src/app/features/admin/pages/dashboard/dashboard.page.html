@@ -1,5 +1,15 @@
 <div class="dashboard-container">
 
+  <!-- 🔄 LOADER CENTRAL CON FONDO SÓLIDO -->
+  @if (cargando) {
+    <div class="center-loader-backdrop" role="status" aria-live="polite" aria-busy="true">
+      <div class="center-loader-logo">
+        <span class="loader-orbit"></span>
+        <i class="bi bi-compass-fill loader-brand-icon"></i>
+      </div>
+    </div>
+  }
+
   <!-- 🟢 HEADER PRINCIPAL -->
   <div class="dashboard-header mb-4">
     <div class="header-info">
@@ -147,12 +157,7 @@
         </div>
       </div>
 
-      <div [class.d-none]="cargando" #reviewsBarChart class="chart-echarts-lg"></div>
-      @if (cargando) {
-        <div class="chart-echarts-lg d-flex align-items-center justify-content-center text-muted small">
-          <div class="spinner-border spinner-border-sm text-emerald me-2"></div> Cargando gráfico...
-        </div>
-      }
+      <div #reviewsBarChart class="chart-echarts-lg"></div>
     </div>
 
     <!-- Columna derecha: Operaciones Rápidas + Centro de Reportes -->
@@ -218,7 +223,7 @@
           </h5>
           <p class="text-muted extra-small m-0">Proporción de reseñas aprobadas frente a pendientes</p>
         </div>
-        <div [class.d-none]="cargando" #moderationDonutChart class="chart-echarts-sm"></div>
+        <div #moderationDonutChart class="chart-echarts-sm"></div>
       </div>
     </div>
 
@@ -230,7 +235,7 @@
           </h5>
           <p class="text-muted extra-small m-0">Distribución de estrellas y tendencia según el filtro activo</p>
         </div>
-        <div [class.d-none]="cargando" #ratingChart class="chart-echarts-sm"></div>
+        <div #ratingChart class="chart-echarts-sm"></div>
       </div>
     </div>
   </div>
@@ -261,38 +266,29 @@
           </tr>
         </thead>
         <tbody>
-          @if (cargando) {
+          @for (resena of filteredReviews; track resena.idComment) {
             <tr>
-              <td colspan="5" class="text-center py-4 text-muted">
-                <div class="spinner-border spinner-border-sm text-emerald me-2" role="status"></div>
-                Cargando reseñas pendientes...
+              <td class="px-3 py-3 fw-semibold text-dark-green">{{ resena.nameUser }}</td>
+              <td><span class="badge bg-emerald-soft text-emerald px-2.5 py-1.5 rounded-pill fw-semibold">{{ resena.placeName }}</span></td>
+              <td class="text-secondary text-truncate-custom">"{{ resena.commentText }}"</td>
+              <td>
+                <span class="rating-pill">
+                  <i class="bi bi-star-fill text-amber me-1"></i> {{ resena.qualification | number:'1.1-1' }}
+                </span>
+              </td>
+              <td class="text-end px-3">
+                <span class="badge bg-amber-soft text-amber-dark px-3 py-2 rounded-pill small fw-bold">
+                  Pendiente
+                </span>
               </td>
             </tr>
-          } @else {
-            @for (resena of filteredReviews; track resena.idComment) {
-              <tr>
-                <td class="px-3 py-3 fw-semibold text-dark-green">{{ resena.nameUser }}</td>
-                <td><span class="badge bg-emerald-soft text-emerald px-2.5 py-1.5 rounded-pill fw-semibold">{{ resena.placeName }}</span></td>
-                <td class="text-secondary text-truncate-custom">"{{ resena.commentText }}"</td>
-                <td>
-                  <span class="rating-pill">
-                    <i class="bi bi-star-fill text-amber me-1"></i> {{ resena.qualification | number:'1.1-1' }}
-                  </span>
-                </td>
-                <td class="text-end px-3">
-                  <span class="badge bg-amber-soft text-amber-dark px-3 py-2 rounded-pill small fw-bold">
-                    Pendiente
-                  </span>
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="5" class="text-center py-4 text-muted border-dashed">
-                  <i class="bi bi-check-circle fs-3 text-emerald d-block mb-1"></i>
-                  No hay reseñas pendientes que coincidan con los filtros actuales.
-                </td>
-              </tr>
-            }
+          } @empty {
+            <tr>
+              <td colspan="5" class="text-center py-4 text-muted border-dashed">
+                <i class="bi bi-check-circle fs-3 text-emerald d-block mb-1"></i>
+                No hay reseñas pendientes que coincidan con los filtros actuales.
+              </td>
+            </tr>
           }
         </tbody>
       </table>
